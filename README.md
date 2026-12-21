@@ -1,5 +1,8 @@
 # Círculo Seguro
 
+- Portal público: https://circuloseguro-apoio.netlify.app (atualiza sozinho a cada mudança na `main`)
+- Área da equipe: https://circuloseguro-equipe.netlify.app (enviada à mão até ser ligada ao GitHub no Netlify, com a pasta `portal`)
+
 Portal público (pedido de ajuda e relato) e área da equipe (voluntários, triagem e coordenação). **Não use dados reais** antes das revisões jurídica, psicológica e de segurança.
 
 ## Ver a demonstração
@@ -111,7 +114,6 @@ O aviso diz só "Há um alerta no portal da equipe". Repete a cada 15 minutos na
 - [ ] Backup do plano contratado conferido, com um teste de restauração
 - [ ] Serviço próprio de e-mail (SMTP): o que vem com o Supabase envia poucas mensagens
 - [ ] Responsável, e-mail e prazo de guarda preenchidos em `publico/config.js`
-- [ ] Hospedagem definida, com HTTPS, os cabeçalhos de `portal/_headers` e o endereço em `site_url` (`supabase/config.jsonc`)
 
 ## Limites conhecidos
 

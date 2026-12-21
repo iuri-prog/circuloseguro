@@ -14,8 +14,8 @@
     "vector": { "enabled": false } // já era assim
   },
   "auth": {
-    // Troque pelo endereço definitivo quando houver hospedagem.
-    "site_url": "http://localhost:4173",
+    // Endereço da área da equipe: é para onde vão os links de confirmação e troca de senha.
+    "site_url": "https://circuloseguro-equipe.netlify.app",
     "additional_redirect_urls": [],
     "enable_signup": true,
     "enable_anonymous_sign_ins": false,
