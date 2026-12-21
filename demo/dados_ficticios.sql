@@ -57,3 +57,19 @@ insert into privado.mensagens (caso_id, autor, tipo, texto) values
   ('00000000-0000-4000-9000-000000000002', 'pessoa', 'adendo', 'Texto fictício: lembrei que guardei os áudios.');
 update privado.configuracao set telegram_chat = '1', telegram_nome = 'Grupo fictício', alerta_testado_em = now(), rotina_em = now() + interval '1 day',
   revisao_juridica_por = 'Advogada Fictícia', revisao_psicologica_por = 'Psicóloga Fictícia', revisao_seguranca_por = 'Pessoa Fictícia';
+
+-- Área jurídica: nomes, grupos e lugares inventados.
+insert into privado.autorizados_dossie (perfil_id, por) values ('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000001');
+insert into privado.casos (id, codigo, origem, sinais, prioridade, areas, categorias, uf, criado_em) select ('00000000-0000-4000-9000-0000000000' || n)::uuid, cod, 'relato', '{}', 'P3', '{juridico}', cat::text[], 'SP', now() - d * interval '1 hour' from (values
+ ('08','CS-A4417E','{golpe}',70), ('09','CS-3D90AA','{golpe,manipulacao}',60), ('10','CS-E55B02','{pressao}',55)) t(n,cod,cat,d);
+insert into privado.relatos (caso_id, quem, texto, detalhes) values
+ ('00000000-0000-4000-9000-000000000008','vitima','Texto inventado: fiz três pagamentos por um resultado prometido.','{"onde":"Cidade Exemplo","quando":"Março de 2026","provas":"Comprovantes (fictício)"}'),
+ ('00000000-0000-4000-9000-000000000009','vitima','Texto inventado: disseram que eu sofreria se parasse de pagar.','{"onde":"Cidade Exemplo","quando":"Maio de 2026"}'),
+ ('00000000-0000-4000-9000-000000000010','vitima','Texto inventado, sem autorização para dossiê.','{}');
+insert into privado.apontados (caso_id, nome, redes, grupo) values
+ ('00000000-0000-4000-9000-000000000002','Beltrana Fictícia','','Grupo Exemplo B'),
+ ('00000000-0000-4000-9000-000000000008','Fulano Inventado','@fulano.inventado','Grupo Exemplo A'),
+ ('00000000-0000-4000-9000-000000000009','Fulano','https://rede.invalid/fulano.inventado','grupo exemplo a'),
+ ('00000000-0000-4000-9000-000000000010','Sicrano Imaginário','','Grupo Exemplo A');
+insert into privado.identidades select id, 'Apelido fictício ' || right(codigo,2), 'pessoa' || right(id::text,2) || '@exemplo.invalid', '', '' from privado.casos where codigo in ('CS-A4417E','CS-3D90AA','CS-E55B02');
+insert into privado.consentimentos (caso_id, tipo, concedido) select id, t, not (t = 'dossie' and codigo = 'CS-E55B02') from privado.casos, unnest(array['apoio','dossie']) t where codigo in ('CS-A4417E','CS-3D90AA','CS-E55B02');

@@ -107,6 +107,26 @@ td.num, th.num { text-align: right; padding-right: 0; font-variant-numeric: tabu
 dialog { border: 0; border-radius: 6px; padding: 1.5rem; max-width: 30rem; width: calc(100% - 2rem); color: inherit; }
 dialog::backdrop { background: rgb(15 40 38 / .65); }
 
+.relato { border-top: 1px solid var(--linha); padding: 1rem 0; }
+details.folha > summary { padding: 0; }
+.mapa { min-width: 40rem; width: 100%; display: block; font-size: 13px; }
+.mapa text { fill: var(--texto); }
+.mapa .tipo { fill: var(--suave); font-size: 11px; }
+.mapa .claro { fill: #fff; font-weight: 700; }
+.mapa .origem { fill: var(--mata); }
+.mapa .no { fill: var(--folha); stroke: var(--borda); }
+.mapa .comum { stroke: var(--mata); stroke-width: 3; }
+.mapa .liga { stroke: var(--borda); stroke-width: 1; }
+.mapa .forte { stroke: var(--mata); stroke-width: 2.5; }
+
+@media print {
+  #topo, #aviso, .pular, .nao-imprimir { display: none !important; }
+  html, body { background: #fff; font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  .folha { padding: 0; margin: 0 0 1.5rem; }
+  h2, h3 { break-after: avoid; }
+}
+
 @media (max-width: 34rem) {
   .barra .quem { margin-left: 0; flex-basis: 100%; order: 3; }
   .barra button { margin-left: auto; }

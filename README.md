@@ -36,6 +36,8 @@ Portal público: rode `npm run publico` e abra http://localhost:4174. As duas de
 | Fila e casos | Sim | Sim | Só convites e casos próprios | Não |
 | Contato da vítima | Sim, com motivo | Sim, com motivo | Só após aceite e concordância | Não |
 | Escolher voluntário, aprovar equipe, impedimentos | Sim | Não | Não | Não |
+| Pessoas apontadas, mapa e dossiês | Não | Não | Só jurídico autorizado | Não |
+| Autorizar o jurídico, excluir dados | Sim | Não | Não | Não |
 | Registro de acessos | Sim | Não | Não | Não |
 | Estatísticas | Totais | Não | Não | Totais |
 
@@ -98,7 +100,23 @@ O aviso diz só "Há um alerta no portal da equipe". Repete a cada 15 minutos na
 - O código é guardado embaralhado (hash) e não pode ser recuperado. Com ele, a pessoa vê mensagens e autorizações, nunca o relato.
 - O relato original não pode ser alterado. Correções entram como mensagem.
 - Se o relato citar alguém da equipe, essa pessoa perde o acesso ao caso na hora. A comparação é por nome e pode errar para os dois lados: a triagem deve conferir, e a coordenação pode desfazer.
-- Dados da pessoa apontada ficam separados. Ninguém da equipe os vê pelo portal até a etapa 5.
+- Dados da pessoa apontada ficam separados. Só o jurídico autorizado vê, e só de vítimas que autorizaram o dossiê.
+
+## Área jurídica
+
+A coordenação autoriza cada advogada ou advogado em **Equipe > Autorizar dossiês**. Suspender a pessoa retira essa autorização.
+
+- **Pessoas apontadas:** cada dado mostra o relato de origem e a situação (relatado, documentado, encaminhado ou descartado). O sistema sugere possíveis repetições, mas só uma pessoa junta.
+- **Mapa de conexões:** liga relatos, pessoas, grupos, lugares e períodos. Vínculo com um grupo não indica participação em crime.
+- **Dossiês:** preparar, revisar, aprovar e só então imprimir ou salvar em PDF. A identidade da vítima não entra. Se uma vítima retirar a autorização, o dossiê deixa de abrir.
+
+O texto do relato vai para o dossiê sem alteração e pode conter nomes: quem aprova precisa ler inteiro.
+
+## Excluir dados
+
+Em **Fila**, no fim da página, a coordenação vê os casos encerrados que ainda guardam dados e pode excluí-los digitando o código. Não dá para desfazer. O prazo de guarda não é automático. Cópias em backups do Supabase somem conforme o plano contratado.
+
+Termos, mensagens prontas, roteiro de acolhimento e plano para vazamento: `docs/etapa-7-termos-mensagens-roteiro.md`.
 
 ## Antes de receber dados reais
 
@@ -124,4 +142,4 @@ O aviso diz só "Há um alerta no portal da equipe". Repete a cada 15 minutos na
 - Comparar as estatísticas de um mês com as do seguinte pode revelar variações pequenas. Não publique séries mensais sem revisão.
 - O Supabase registra o endereço IP de quem acessa nos registros técnicos dele, inclusive em relatos anônimos. Conferir por quanto tempo e informar na privacidade. **[VALIDAR COM ADVOGADA]**
 - "Sair rápido" tira o portal do botão "voltar", mas não do histórico do navegador.
-- Ainda não existem: leitura de pessoas apontadas, mapa de conexões e exportação para autoridades.
+- O mapa compara grupos, lugares e períodos pelo texto: escritas diferentes aparecem separadas.

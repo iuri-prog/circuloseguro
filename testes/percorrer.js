@@ -38,6 +38,7 @@ export async function percorrer() {
   await aba('Equipe'); await aba('Registro de acessos'); await aba('Estatísticas'); await aba('Situação do portal');
   await entrar('04', 'Convites'); await conferir('Convites'); await aba('Meus casos'); await aba('Disponibilidade');
   await entrar('03', 'Fila de casos'); await conferir('Fila da triagem');
+  await entrar('06', 'Convites'); await aba('Pessoas apontadas'); await aba('Mapa de conexões'); await aba('Dossiês');
   await entrar('07', 'Estatísticas'); await conferir('Divulgação');
   await entrar('08', 'Cadastro em análise'); await conferir('Em análise');
   await entrar('11', 'Cadastro de voluntário'); await conferir('Cadastro');
@@ -76,5 +77,37 @@ export async function fluxo() {
   await ate(() => /Interrompido/.test(texto()), 'interrompido'); ok(document.querySelector('details').open, 'impedimento marcado e atendimento interrompido');
   await entrar('04', 'Convites'); [...document.querySelectorAll('nav button')][1].click(); await ate(() => h1() === 'Meus casos', 'meus'); ok(!/CS-D47B60/.test(texto()), 'caso sumiu para a pessoa impedida');
   bt('Sair').click(); await ate(() => h1() === 'Área da equipe', 'saiu'); history.back(); await espera(300); ok(h1() === 'Área da equipe', 'voltar depois de sair não mostra nada');
+  return passos;
+}
+
+// Área jurídica pelas telas: juntar, mapa, dossiê, aprovação e retirada de acesso.
+export async function juridico() {
+  const passos = [];
+  const ok = (c, t) => { if (!c) throw new Error('falhou: ' + t); passos.push(t); };
+  const texto = () => document.querySelector('main').textContent;
+  const aba = async (t) => { [...document.querySelectorAll('nav button')].find((b) => b.textContent === t).click(); await ate(() => h1() === t, t); };
+  const dialogo = async (t) => { const d = await ate(() => document.querySelector('dialog[open]'), 'diálogo'); [...d.querySelectorAll('button')].find((b) => b.textContent === t).click(); await ate(() => !document.querySelector('dialog'), 'fechar'); };
+  await entrar('10', 'Convites'); ok(!bt('Pessoas apontadas'), 'jurídico sem autorização não vê a área');
+  await entrar('06', 'Convites'); await aba('Pessoas apontadas');
+  ok(/Beltrana/.test(texto()) && !/Sicrano/.test(texto()), 'relato sem autorização (b) não aparece');
+  ok(!/culpado|assediador|agressor/i.test(texto()), 'sem termos de acusação');
+  bt('É a mesma pessoa').click(); await dialogo('Juntar'); await ate(() => /Citada em 2 relatos/.test(texto()), 'juntou'); ok(true, 'juntar pede confirmação');
+  const det = [...document.querySelectorAll('details')].find((d) => /nome ou apelido, relato CS-A4417E/.test(d.innerHTML)); det.open = true;
+  det.querySelector('select').value = 'documentado'; det.querySelector('form button').click(); await ate(() => /em que se baseia/.test(det.textContent), 'erro'); ok(true, 'documentado exige base');
+  det.querySelector('textarea').value = 'Contrato fictício'; det.querySelector('form button').click(); await ate(() => /Situação: Documentado/.test(texto()), 'documentado');
+  await aba('Mapa de conexões'); ok(document.querySelectorAll('svg .comum').length === 3, 'mapa destaca pessoa, grupo e lugar em comum'); ok(/não indica participação em crime/.test(texto()), 'aviso do mapa');
+  await aba('Dossiês'); [...document.querySelectorAll('[name=caso]')].filter((c) => /A4417E|3D90AA/.test(c.parentElement.textContent)).forEach((c) => c.click());
+  document.querySelector('[name=destino]').value = 'Delegacia (fictícia)'; document.querySelector('[name=falta]').value = 'Conferir comprovantes.'; bt('Preparar dossiê').click();
+  const rev = await ate(() => [...document.querySelectorAll('button')].find((b) => /^Revisar DS-/.test(b.textContent)), 'revisar'); rev.click(); await ate(() => /^Dossiê DS-/.test(h1()), 'dossiê');
+  ok(/Rascunho/.test(texto()) && !bt('Imprimir ou salvar em PDF'), 'sem aprovação não há exportação');
+  bt('Aprovar dossiê').click(); await ate(() => /Confirme que revisou/.test(document.querySelector('#aviso').textContent), 'exige marcar');
+  document.querySelector('main input[type=checkbox]').click(); bt('Aprovar dossiê').click(); await ate(() => bt('Imprimir ou salvar em PDF'), 'aprovado');
+  ok(/Contrato fictício/.test(texto()) && !/exemplo\.invalid/.test(texto()) && !/Rascunho/.test(texto()), 'dossiê aprovado, sem identidade');
+  await entrar('01', 'Fila de casos'); await aba('Registro de acessos'); ok(/Aprovou dossiê/.test(texto()) && /Abriu dossiê aprovado/.test(texto()), 'exportação registrada');
+  await aba('Equipe'); bt('Retirar autorização de dossiês').click(); await dialogo('Retirar'); await ate(() => !bt('Retirar autorização de dossiês'), 'retirou');
+  await entrar('06', 'Convites'); ok(!bt('Dossiês'), 'autorização retirada fecha a área');
+  await entrar('01', 'Fila de casos'); document.querySelector('.fila [aria-label="Abrir CS-3D90AA"]').click(); await ate(() => h1() === 'Caso CS-3D90AA', 'caso');
+  bt('Encerrar caso').click(); await dialogo('Encerrar caso'); await ate(() => h1() === 'Fila de casos', 'fila'); document.querySelectorAll('.encerrados, .encerrados details').forEach((d) => { d.open = true; });
+  document.querySelector('.encerrados [name=codigo]').value = 'CS-3D90AA'; document.querySelector('.encerrados form button').click(); await ate(() => !document.querySelector('.encerrados'), 'excluiu'); ok(true, 'exclusão de dados com código');
   return passos;
 }

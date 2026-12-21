@@ -1,16 +1,22 @@
 import config from './config.js';
 import { h, avisar, botao, campo, marcar, formulario, confirmar, data, ha, prioridade, pares, tipos, PAPEL, TIPO, SITUACAO, SINAL, UFS } from './ui.js';
+import { criarJuridico } from './juridico.js';
 
 const conteudo = document.getElementById('conteudo');
 const topo = document.getElementById('topo');
 let api, eu = null, atual = null;
+const juridico = criarJuridico({ api: () => api, fazer: (...a) => fazer(...a), ir: (...a) => ir(...a) });
 
 const TELAS = {
   convites: ['Convites', telaConvites], meus: ['Meus casos', telaMeusCasos], disponibilidade: ['Disponibilidade', telaDisponibilidade],
   fila: ['Fila', telaFila], equipe: ['Equipe', telaEquipe], acessos: ['Registro de acessos', telaAcessos], numeros: ['Estatísticas', telaNumeros], situacao: ['Situação do portal', telaSituacao],
+  pessoas: ['Pessoas apontadas', juridico.telaPessoas], mapa: ['Mapa de conexões', juridico.telaMapa], dossies: ['Dossiês', juridico.telaDossies],
 };
 const MENU = { psicologia: ['convites', 'meus', 'disponibilidade'], juridico: ['convites', 'meus', 'disponibilidade'],
   triagem: ['fila'], coordenacao: ['fila', 'equipe', 'acessos', 'numeros', 'situacao'], divulgacao: ['numeros'] };
+// Telas que se abrem a partir de outra: [função, aba que fica marcada]
+const DETALHES_DE = { caso: [telaCaso, 'fila'], dossie: [juridico.telaDossie, 'dossies'] };
+const menu = () => [...MENU[eu.papel], ...(eu.dossie ? ['pessoas', 'mapa', 'dossies'] : [])];
 
 // ───────────── Navegação: o endereço nunca muda, para não guardar nada no histórico ─────────────
 
@@ -41,8 +47,8 @@ function mostrar(titulo, ...corpo) {
 }
 
 function desenharTopo() {
-  const itens = eu?.situacao === 'ativo' ? MENU[eu.papel] : [];
-  const ativa = atual?.tela === 'caso' ? 'fila' : atual?.tela;
+  const itens = eu?.situacao === 'ativo' ? menu() : [];
+  const ativa = DETALHES_DE[atual?.tela]?.[1] ?? atual?.tela;
   topo.replaceChildren(
     h('header', {}, api.demo && h('p', { classe: 'faixa-demo' }, 'Demonstração com dados fictícios. Nada aqui é real nem fica salvo.'),
       h('div', { classe: 'barra' }, h('strong', {}, 'Círculo Seguro'),
@@ -56,7 +62,7 @@ let pedido = 0;
 async function ir(tela, arg, { historico = true } = {}) {
   const meu = ++pedido;
   try {
-    const partes = tela === 'caso' ? await telaCaso(arg) : await TELAS[tela][1]();
+    const partes = DETALHES_DE[tela] ? await DETALHES_DE[tela][0](arg) : await TELAS[tela][1]();
     if (meu !== pedido || !eu) return; // outra tela foi pedida, ou a pessoa saiu
     const voltarAoLugar = atual?.tela === tela && atual.arg === arg && !historico ? guardarLugar() : null;
     if (historico) history.pushState({ tela, arg }, '');
@@ -68,7 +74,7 @@ async function ir(tela, arg, { historico = true } = {}) {
     if (meu !== pedido) return;
     avisar(e.message);
     if (/código de verificação/.test(e.message)) sair(e.message);
-    else if (tela === 'caso') ir('fila', undefined, { historico: false });
+    else if (DETALHES_DE[tela]) ir(DETALHES_DE[tela][1], undefined, { historico: false });
   }
 }
 const recarregar = () => ir(atual.tela, atual.arg, { historico: false });
@@ -240,8 +246,15 @@ function proximoPasso(c) {
   }).join('. ');
 }
 
+// Exclusão definitiva: só de casos encerrados, digitando o código.
+const encerrados = (l) => l.length > 0 && h('details', { classe: 'folha encerrados' }, h('summary', {}, `Casos encerrados que ainda guardam dados (${l.length})`),
+  h('p', {}, 'Exclua quando a pessoa pedir ou quando o prazo de guarda terminar. Confira antes com o jurídico se há obrigação de guardar.'),
+  h('ul', { classe: 'itens' }, l.map((c) => h('li', {}, h('h3', {}, c.codigo), h('p', {}, `Encerrado em ${data(c.encerrado_em)}.`), h('details', {}, h('summary', { 'aria-label': 'Excluir dados do caso ' + c.codigo }, 'Excluir dados'),
+    h('p', {}, h('strong', {}, 'Não dá para desfazer.'), ' Apaga nome, contato, relato, pessoa apontada, mensagens e o código da pessoa.'),
+    formulario(campo('Digite ' + c.codigo + ' para confirmar', 'codigo', { required: true, autocomplete: 'off' }), 'Excluir para sempre', (d) => fazer('cs_excluir_dados', { p_caso: c.id, p_codigo: d.codigo }, 'Dados excluídos.')))))));
+
 async function telaFila() {
-  const l = await api.rpc('cs_fila');
+  const [l, fim] = await Promise.all([api.rpc('cs_fila'), eu.papel === 'coordenacao' ? api.rpc('cs_encerrados') : []]);
   const alertas = l.filter((c) => c.prioridade === 'P0' && !c.p0_assumido);
   return ['Fila de casos',
     alertas.length > 0 && h('section', { classe: 'alerta', 'aria-label': 'Alerta de risco imediato' },
@@ -253,7 +266,7 @@ async function telaFila() {
       h('div', { classe: 'corpo' }, h('div', {}, h('h2', {}, c.codigo), h('p', {}, h('strong', {}, proximoPasso(c))),
         h('p', { classe: 'suave' }, `${tipos(c.categorias)}. ${c.uf ?? 'UF não informada'}, chegou ${ha(c.criado_em)}.${c.confirmada ? '' : ' Prioridade sugerida pelo sistema.'}`)),
       h('button', { type: 'button', classe: 'claro', 'aria-label': 'Abrir ' + c.codigo, onclick: () => ir('caso', c.id) }, 'Abrir')))))
-      : h('div', { classe: 'folha' }, h('p', {}, 'Nenhum caso aberto.'))];
+      : h('div', { classe: 'folha' }, h('p', {}, 'Nenhum caso aberto.')), encerrados(fim)];
 }
 
 const QUEM = { vitima: 'A pessoa que viveu isso', testemunha: 'Testemunha', terceiro: 'Alguém contando por outra pessoa' };
@@ -268,7 +281,7 @@ function relatoEMensagens(id) {
     lugar.replaceChildren(...[
       x.relato && [h('h3', {}, 'Relato original'), pares([['Quem conta', QUEM[x.relato.quem]], ...Object.entries(DETALHES).filter(([k]) => x.relato.detalhes[k]).map(([k, t]) => [t, x.relato.detalhes[k]])]),
         h('p', { classe: 'texto' }, x.relato.texto || 'A pessoa não escreveu texto.')],
-      x.tem_apontado && h('p', { classe: 'nota' }, 'Há dados de pessoa apontada. Só o jurídico autorizado poderá ver.'),
+      x.tem_apontado && h('p', { classe: 'nota' }, 'Há dados de pessoa apontada. Só o jurídico autorizado vê, e só se a vítima autorizou o dossiê.'),
       h('h3', {}, 'Mensagens'),
       x.mensagens.length ? h('ul', { classe: 'mensagens' }, x.mensagens.map((m) => h('li', { classe: m.autor }, h('p', {}, h('strong', {}, m.autor === 'equipe' ? `Equipe (${m.quem})` : DE_QUEM[m.tipo]), ', ' + data(m.em)), h('p', { classe: 'texto' }, m.texto)))) : h('p', {}, 'Nenhuma mensagem ainda.'),
       formulario(campo('Escrever para a pessoa', 'texto', { linhas: 3, required: true, maxlength: 5000, ajuda: 'Ela lê no portal, com o código. Outra pessoa pode estar olhando: não escreva detalhes do caso.' }), 'Enviar mensagem',
@@ -367,7 +380,12 @@ async function telaEquipe() {
         const cx = ev.currentTarget;
         try { await fazer('cs_conferir', { p_perfil: x.id, p_etapa: e, p_ok: cx.checked }, 'Conferência salva.'); } catch (er) { cx.checked = !cx.checked; avisar(er.message); }
       } }))),
+      x.papel === 'juridico' && x.situacao === 'ativo' && h('p', {}, x.dossie ? 'Autorizada a ver pessoas apontadas e preparar dossiês.' : 'Sem acesso a pessoas apontadas.'),
       !x.sou_eu && h('div', { classe: 'linha' },
+        x.papel === 'juridico' && x.situacao === 'ativo' && botao(x.dossie ? 'Retirar autorização de dossiês' : 'Autorizar dossiês', async () => {
+          if (await confirmar(x.dossie ? 'Retirar a autorização?' : 'Autorizar o acesso?', x.dossie ? `${x.nome} deixa de ver pessoas apontadas, mapa e dossiês.` : `${x.nome} passa a ver nomes de pessoas apontadas e relatos com autorização para dossiê.`, x.dossie ? 'Retirar' : 'Autorizar'))
+            await fazer('cs_autorizar_juridico', { p_perfil: x.id, p_autoriza: !x.dossie }, x.dossie ? 'Autorização retirada.' : 'Autorização dada.');
+        }, 'claro'),
         ['pendente', 'suspenso'].includes(x.situacao) && (pronto ? botao(x.situacao === 'pendente' ? 'Aprovar' : 'Reativar', decidir(x, 'ativo', 'Liberar o acesso?', `${x.nome} passa a acessar o portal como ${PAPEL[x.papel]}.`, 'Liberar acesso', 'Acesso liberado.')) : h('p', { classe: 'suave' }, 'A aprovação aparece quando todas as etapas estiverem marcadas.')),
         x.situacao === 'pendente' && botao('Não aprovar', decidir(x, 'recusado', 'Não aprovar o cadastro?', `${x.nome} não terá acesso ao portal.`, 'Não aprovar', 'Cadastro não aprovado.'), 'perigo'),
         x.situacao === 'ativo' && botao('Suspender acesso', decidir(x, 'suspenso', 'Suspender o acesso?', `${x.nome} perde o acesso na hora. Os casos dessa pessoa voltam para a fila.`, 'Suspender', 'Acesso suspenso.'), 'perigo')));
@@ -378,14 +396,17 @@ async function telaEquipe() {
   }).filter(Boolean)].flat();
 }
 
-const ACAO = { revisao_registrada: 'Registrou uma revisão', revisao_desfeita: 'Desfez uma revisão', telegram_ligado: 'Ligou o Telegram', alerta_teste: 'Enviou alerta de teste', alerta_confirmado: 'Confirmou que o alerta chega',
+const ACAO = { conexoes_abertas: 'Abriu pessoas apontadas ou mapa', dado_relatado: 'Marcou dado como relatado', dado_documentado: 'Marcou dado como documentado', dado_encaminhado: 'Marcou dado como encaminhado', dado_descartado: 'Marcou dado como descartado',
+  pessoas_juntadas: 'Juntou relatos na mesma pessoa apontada', pessoas_diferentes: 'Anotou que são pessoas diferentes', pessoa_separada: 'Separou relato de pessoa apontada', dossie_criado: 'Preparou dossiê', dossie_revisado: 'Abriu dossiê para revisão',
+  dossie_aprovado: 'Aprovou dossiê', dossie_exportado: 'Abriu dossiê aprovado', juridico_autorizado: 'Autorizou dossiês', juridico_desautorizado: 'Retirou autorização de dossiês', dados_excluidos: 'Excluiu os dados do caso',
+  revisao_registrada: 'Registrou uma revisão', revisao_desfeita: 'Desfez uma revisão', telegram_ligado: 'Ligou o Telegram', alerta_teste: 'Enviou alerta de teste', alerta_confirmado: 'Confirmou que o alerta chega',
   relato_lido: 'Abriu relato e mensagens', mensagem_enviada: 'Escreveu para a pessoa', autorizacao_dada: 'A pessoa deu uma autorização', autorizacao_retirada: 'A pessoa retirou uma autorização', impedimento_automatico: 'Impedimento automático: possível citação no relato',
   cadastro_enviado: 'Enviou cadastro', disponibilidade_atualizada: 'Atualizou disponibilidade', vinculos_atualizados: 'Mudou os vínculos declarados', convite_enviado: 'Enviou convite',
   convite_aceito: 'Aceitou convite', convite_recusado: 'Recusou convite', convite_expirado: 'Convite venceu sem resposta', contato_visto: 'Viu o contato da pessoa', atendimento_concluido: 'Concluiu atendimento',
   caso_aberto: 'Abriu o caso', prioridade_confirmada: 'Confirmou prioridade', p0_assumido: 'Assumiu alerta P0', resumo_editado: 'Editou o resumo', vitima_concordou: 'Registrou concordância da vítima',
   vitima_nao_concordou: 'Registrou que a vítima não concordou', impedimento_marcado: 'Marcou impedimento', impedimento_retirado: 'Retirou impedimento', caso_encerrado: 'Encerrou o caso',
   etapa_conferida: 'Conferiu etapa do cadastro', etapa_desfeita: 'Desfez etapa do cadastro', cadastro_ativo: 'Liberou acesso', cadastro_suspenso: 'Suspendeu acesso', cadastro_recusado: 'Não aprovou cadastro' };
-const DETALHE = Object.fromEntries([...MOTIVOS, ['atendimento', 'Atendimento'], ['apoio', 'Apoio'], ['dossie', 'Dossiê'], ['publico', 'Conteúdo público'], ['juridica', 'Jurídica'], ['psicologica', 'Psicológica'], ['seguranca', 'Segurança'], ['registro', 'Registro profissional'], ['entrevista', 'Entrevista'], ['conflito', 'Conflito de interesse'], ['termo', 'Termo de sigilo']]);
+const DETALHE = Object.fromEntries([['nome', 'nome'], ['redes', 'redes'], ['grupo', 'grupo'], ['funcao', 'função'], ['onde', 'lugar'], ['quando', 'período'], ...MOTIVOS, ['atendimento', 'Atendimento'], ['apoio', 'Apoio'], ['dossie', 'Dossiê'], ['publico', 'Conteúdo público'], ['juridica', 'Jurídica'], ['psicologica', 'Psicológica'], ['seguranca', 'Segurança'], ['registro', 'Registro profissional'], ['entrevista', 'Entrevista'], ['conflito', 'Conflito de interesse'], ['termo', 'Termo de sigilo']]);
 
 async function telaAcessos() {
   const l = await api.rpc('cs_acessos');

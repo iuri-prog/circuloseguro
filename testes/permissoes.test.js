@@ -39,7 +39,7 @@ test('escrita: perfis sem permissão são barrados', async () => {
 test('toda função pública exige segundo fator e recusa quem não entrou', async () => {
   const { rows } = await db.query(`select proname, oidvectortypes(proargtypes) tipos from pg_proc
     where pronamespace = 'public'::regnamespace and proname like 'cs\\_%'`);
-  assert.equal(rows.length, 32);
+  assert.equal(rows.length, 43);
   for (const f of rows) {
     const nulos = f.tipos ? f.tipos.split(', ').map((t) => 'null::' + t).join(',') : '';
     const sql = `select public.${f.proname}(${nulos})`;
@@ -51,7 +51,7 @@ test('toda função pública exige segundo fator e recusa quem não entrou', asy
 
 test('tabelas e funções internas são inacessíveis direto, até para a coordenação', async () => {
   const { rows } = await db.query("select relname t, relrowsecurity rls from pg_class where relnamespace = 'privado'::regnamespace and relkind = 'r'");
-  assert.equal(rows.length, 14);
+  assert.equal(rows.length, 18);
   for (const { t, rls } of rows) {
     assert.ok(rls, t);
     for (const papel of ['anon', 'authenticated'])

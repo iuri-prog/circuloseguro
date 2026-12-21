@@ -17,7 +17,7 @@ test('regras de prioridade', async () => {
 
 test('fila: prioridade primeiro, depois ordem de chegada', async () => {
   const f = await rpc(3, 'cs_fila');
-  assert.deepEqual(f.map((c) => c.prioridade), ['P0', 'P1', 'P1', 'P2', 'P2', 'P3', 'P3']);
+  assert.deepEqual(f.map((c) => c.prioridade), ['P0', 'P1', 'P1', 'P2', 'P2', 'P3', 'P3', 'P3', 'P3', 'P3']);
   const p3 = f.filter((c) => c.prioridade === 'P3');
   assert.ok(new Date(p3[0].criado_em) < new Date(p3[1].criado_em));
 });
