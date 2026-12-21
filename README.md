@@ -34,17 +34,22 @@ Abra http://localhost:4173, escolha um perfil e use o código `000000`.
 
 Quem está impedido em um caso deixa de vê-lo em todas as telas, inclusive no registro de acessos.
 
-## Ligar ao Supabase
+## Supabase
 
-1. No seu terminal, entre na sua conta e vincule o projeto:
-   ```
-   npx supabase login
-   npx supabase link --project-ref ujzdqywgaiumvrggggfg
-   ```
-2. Veja o que vai mudar no banco, sem alterar nada: `npx supabase db push --dry-run --remote`
-3. Envie o banco: `npx supabase db push --remote`
-4. Envie as regras de acesso (senha de 12 caracteres, confirmação de e-mail, segundo fator): `npx supabase config push`
-5. Rode `npm run real` e abra http://localhost:4173.
+O banco e as regras de acesso já estão no projeto `ujzdqywgaiumvrggggfg`. Rode `npm run real` e abra http://localhost:4173 para usar o portal ligado a ele.
+
+Para enviar mudanças futuras, sempre veja a prévia antes:
+
+```
+npx supabase login
+npx supabase link --project-ref ujzdqywgaiumvrggggfg
+npx supabase db push --dry-run --remote
+npx supabase db push --remote
+npx supabase config diff --remote
+npx supabase config push --remote
+```
+
+O Supabase Advisor mostra 24 avisos "Signed-In Users Can Execute SECURITY DEFINER Function". São esperados: essas funções são a única porta de entrada, e cada uma confere segundo fator, cadastro e perfil.
 
 ### Primeiras duas pessoas da coordenação
 
