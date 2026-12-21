@@ -1,7 +1,7 @@
 # Círculo Seguro
 
-- Portal público: https://circuloseguro-apoio.netlify.app (atualiza sozinho a cada mudança na `main`)
-- Área da equipe: https://circuloseguro-equipe.netlify.app (enviada à mão até ser ligada ao GitHub no Netlify, com a pasta `portal`)
+- Portal público: https://circulodeapoio.org (atualiza sozinho a cada mudança na `main`)
+- Área da equipe: https://equipe.circulodeapoio.org (enviada à mão até ser ligada ao GitHub no Netlify, com a pasta `portal`)
 
 Portal público (pedido de ajuda e relato) e área da equipe (voluntários, triagem e coordenação). **Não use dados reais** antes das revisões jurídica, psicológica e de segurança.
 
