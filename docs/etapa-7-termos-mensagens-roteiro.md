@@ -8,7 +8,7 @@ Modelos para uso da equipe, escritos em 21/12/2026. São textos novos: precisam 
 
 > **Termo de voluntariado e sigilo, Círculo Seguro**
 >
-> Eu, [NOME], CPF [NÚMERO], registro profissional [CRP/OAB], aceito atuar como pessoa voluntária do Círculo Seguro, representado por [RESPONSÁVEL], na função de [FUNÇÃO], sem remuneração e sem vínculo de emprego.
+> Eu, [NOME], CPF [NÚMERO], registro profissional [CRP/OAB], aceito atuar como pessoa voluntária do Círculo Seguro, representado por Iuri Tato Piragibe, na função de [FUNÇÃO], sem remuneração e sem vínculo de emprego.
 >
 > **Eu me comprometo a:**
 > 1. Usar as informações dos casos só para atender a pessoa que me foi indicada.
@@ -34,7 +34,7 @@ Modelos para uso da equipe, escritos em 21/12/2026. São textos novos: precisam 
 
 [VALIDAR COM ADVOGADA]: bases legais, relatos com dados de crença, saúde e vida sexual (dados sensíveis na LGPD), dados de pessoas apontadas e transferência internacional.
 
-> **Quem cuida dos dados:** [RESPONSÁVEL], contato [E-MAIL].
+> **Quem cuida dos dados:** Iuri Tato Piragibe, contato iuri@piragibe.com.br.
 >
 > **O que guardamos**
 > - No pedido de ajuda: nome ou apelido, contato, horário e o tipo de ajuda.
@@ -48,7 +48,7 @@ Modelos para uso da equipe, escritos em 21/12/2026. São textos novos: precisam 
 >
 > **Com quem dividimos:** com autoridades, se você autorizar ou se a lei obrigar. Usamos os serviços Supabase (banco de dados, nos Estados Unidos) e Netlify (site). Eles podem registrar dados técnicos, como o endereço IP. O aviso interno por Telegram não leva dados do seu caso.
 >
-> **Por quanto tempo:** [PRAZO]. Depois, apagamos nome, contato, relato e mensagens. Ficam só números para estatística.
+> **Por quanto tempo:** 90 dias após o encerramento do atendimento. Depois, apagamos nome, contato, relato e mensagens. Ficam só números para estatística.
 >
 > **Seus direitos:** ver, corrigir, receber cópia, retirar autorização e pedir exclusão, com o seu código ou pelo e-mail acima. Se a lei obrigar a guardar algo, explicamos o quê e por quê.
 >

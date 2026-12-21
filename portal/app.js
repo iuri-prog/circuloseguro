@@ -247,9 +247,13 @@ function proximoPasso(c) {
 }
 
 // Exclusão definitiva: só de casos encerrados, digitando o código.
-const encerrados = (l) => l.length > 0 && h('details', { classe: 'folha encerrados' }, h('summary', {}, `Casos encerrados que ainda guardam dados (${l.length})`),
-  h('p', {}, 'Exclua quando a pessoa pedir ou quando o prazo de guarda terminar. Confira antes com o jurídico se há obrigação de guardar.'),
-  h('ul', { classe: 'itens' }, l.map((c) => h('li', {}, h('h3', {}, c.codigo), h('p', {}, `Encerrado em ${data(c.encerrado_em)}.`), h('details', {}, h('summary', { 'aria-label': 'Excluir dados do caso ' + c.codigo }, 'Excluir dados'),
+// O prazo é o prometido na página de privacidade (publico/config.js).
+const PRAZO_DIAS = 90;
+const vencimento = (c) => new Date(new Date(c.encerrado_em).getTime() + PRAZO_DIAS * 864e5);
+const vencido = (c) => vencimento(c) <= new Date();
+const encerrados = (l) => l.length > 0 && h('details', { classe: 'folha encerrados', open: l.some(vencido) }, h('summary', {}, `Casos encerrados que ainda guardam dados (${l.length})${l.some(vencido) ? `. Prazo vencido: ${l.filter(vencido).length}` : ''}`),
+  h('p', {}, 'Exclua quando a pessoa pedir ou quando terminar o prazo de 90 dias, prometido na página de privacidade. Confira antes com o jurídico se há obrigação de guardar.'),
+  h('ul', { classe: 'itens' }, l.map((c) => h('li', {}, h('h3', {}, c.codigo), h('p', {}, vencido(c) && h('strong', {}, 'Prazo vencido. '), `Encerrado em ${data(c.encerrado_em)}. Excluir até ${data(vencimento(c))}.`), h('details', {}, h('summary', { 'aria-label': 'Excluir dados do caso ' + c.codigo }, 'Excluir dados'),
     h('p', {}, h('strong', {}, 'Não dá para desfazer.'), ' Apaga nome, contato, relato, pessoa apontada, mensagens e o código da pessoa.'),
     formulario(campo('Digite ' + c.codigo + ' para confirmar', 'codigo', { required: true, autocomplete: 'off' }), 'Excluir para sempre', (d) => fazer('cs_excluir_dados', { p_caso: c.id, p_codigo: d.codigo }, 'Dados excluídos.')))))));
 

@@ -108,6 +108,7 @@ export async function juridico() {
   await entrar('06', 'Convites'); ok(!bt('Dossiês'), 'autorização retirada fecha a área');
   await entrar('01', 'Fila de casos'); document.querySelector('.fila [aria-label="Abrir CS-3D90AA"]').click(); await ate(() => h1() === 'Caso CS-3D90AA', 'caso');
   bt('Encerrar caso').click(); await dialogo('Encerrar caso'); await ate(() => h1() === 'Fila de casos', 'fila'); document.querySelectorAll('.encerrados, .encerrados details').forEach((d) => { d.open = true; });
+  ok(/Excluir até/.test(document.querySelector('.encerrados').textContent) && !/vencido/i.test(document.querySelector('.encerrados').textContent), 'prazo de exclusão visível');
   document.querySelector('.encerrados [name=codigo]').value = 'CS-3D90AA'; document.querySelector('.encerrados form button').click(); await ate(() => !document.querySelector('.encerrados'), 'excluiu'); ok(true, 'exclusão de dados com código');
   return passos;
 }

@@ -266,8 +266,8 @@ Campo para o código. Depois de entrar: ler e responder mensagens · acrescentar
 > - Seu nome fica separado do seu caso. Quem consulta seu contato fica registrado.
 > - Não vendemos dados, não usamos anúncios e não colocamos relatos em ferramentas de inteligência artificial.
 > - Os dados ficam em um serviço contratado nos Estados Unidos. [VALIDAR COM ADVOGADA]
-> - Guardamos por [PRAZO]. Você pode pedir cópia, correção ou exclusão.
-> - Responsável pelos dados: [NOME]. Contato: [E-MAIL].
+> - Guardamos por 90 dias após o encerramento do atendimento. Você pode pedir cópia, correção ou exclusão.
+> - Responsável pelos dados: Iuri Tato Piragibe. Contato: iuri@piragibe.com.br.
 > - Se houver um vazamento que possa prejudicar você, avisaremos pelo contato que deixou.
 
 O texto completo fica para a etapa 7.

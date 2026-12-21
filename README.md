@@ -114,7 +114,7 @@ O texto do relato vai para o dossiê sem alteração e pode conter nomes: quem a
 
 ## Excluir dados
 
-Em **Fila**, no fim da página, a coordenação vê os casos encerrados que ainda guardam dados e pode excluí-los digitando o código. Não dá para desfazer. O prazo de guarda não é automático. Cópias em backups do Supabase somem conforme o plano contratado.
+Em **Fila**, no fim da página, a coordenação vê os casos encerrados que ainda guardam dados e pode excluí-los digitando o código. Não dá para desfazer. O prazo prometido ao público é de 90 dias após o encerramento: a tela marca os vencidos, mas quem exclui é uma pessoa. Cópias em backups do Supabase somem conforme o plano contratado.
 
 Termos, mensagens prontas, roteiro de acolhimento e plano para vazamento: `docs/etapa-7-termos-mensagens-roteiro.md`.
 
@@ -131,7 +131,6 @@ Termos, mensagens prontas, roteiro de acolhimento e plano para vazamento: `docs/
 - [ ] Teste de segurança feito por alguém de fora
 - [ ] Backup do plano contratado conferido, com um teste de restauração
 - [ ] Serviço próprio de e-mail (SMTP): o que vem com o Supabase envia poucas mensagens
-- [ ] Responsável, e-mail e prazo de guarda preenchidos em `publico/config.js`
 
 ## Limites conhecidos
 
