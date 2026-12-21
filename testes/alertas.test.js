@@ -89,12 +89,10 @@ test('Telegram: só liga a conversa que mostrar o código', async () => {
   await assert.rejects(rpc(1, 'cs_telegram_procurar'), /venceu/);
 });
 
-test('o portal só abre com tudo pronto e fecha sozinho se algo cair', async () => {
+test('o portal abre sem Telegram, mas só com tudo o mais pronto, e fecha sozinho se algo cair', async () => {
   const aberto = () => pub('pub_aberto');
-  assert.equal(await aberto(), false, 'alerta ainda não testado na conversa nova');
-  await rpc(1, 'cs_testar_alerta');
-  await rpc(1, 'cs_confirmar_alerta');
-  assert.equal(await aberto(), true);
+  await db.exec('update privado.configuracao set telegram_chat = null, alerta_testado_em = null');
+  assert.equal(await aberto(), true, 'abre sem o Telegram');
   await rpc(1, 'cs_registrar_revisao', { p_tipo: 'juridica', p_por: '' });
   assert.equal(await aberto(), false);
   await assert.rejects(rpc(1, 'cs_registrar_revisao', { p_tipo: 'juridica', p_por: 'x' }), /nome e o registro/);

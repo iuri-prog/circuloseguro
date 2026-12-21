@@ -79,20 +79,15 @@ Ele nasce **fechado**: o próprio banco recusa pedidos e relatos. Entre na área
 
 1. duas pessoas na coordenação;
 2. verificação automática funcionando (já vem ligada);
-3. alerta no Telegram ligado e testado;
-4. revisões jurídica, psicológica e de segurança registradas, só depois de feitas de verdade.
+3. revisões jurídica, psicológica e de segurança registradas, só depois de feitas de verdade.
 
 Desfazer uma revisão fecha o portal na hora. Ele também fecha sozinho se a verificação automática parar por 15 minutos. Quem já tem código continua lendo e escrevendo.
 
-### Ligar o alerta no Telegram
+### Risco imediato (P0) sem aviso por mensagem
 
-1. No Telegram, abra uma conversa com **@BotFather**, envie `/newbot` e siga as perguntas. Escolha um nome neutro, como "Avisos da equipe".
-2. Ele devolve um **token**. Não mande esse token a ninguém, nem por chat. Guarde-o no Supabase: menu *Integrations > Vault > Secrets > Add new secret*, com o nome `telegram_token`.
-3. Crie um grupo no Telegram só com a coordenação e adicione o bot.
-4. Em **Situação do portal**, toque em **Ligar o Telegram**, envie no grupo a mensagem que aparecer e toque em **Já enviei**.
-5. Toque em **Enviar teste** e, quando chegar, em **O teste chegou**.
+O responsável decidiu não usar o Telegram. Ninguém é avisado quando chega um pedido com risco imediato: ele aparece no topo da fila, com destaque, quando alguém da coordenação entra. Por isso a coordenação precisa entrar com frequência. O portal diz à pessoa que não é serviço de emergência e mostra o 190 antes de tudo.
 
-O aviso diz só "Há um alerta no portal da equipe". Repete a cada 15 minutos nas primeiras 2 horas e depois de hora em hora, até alguém assumir. Quem está impedido de ver o caso também recebe o aviso, mas não encontra nada na fila.
+O código do aviso pelo Telegram continua no banco, parado. Para religar no futuro, guarde o token no cofre (`telegram_token`) e chame quem cuida do sistema.
 
 ### Como o portal protege quem relata
 
@@ -135,7 +130,7 @@ Termos, mensagens prontas, roteiro de acolhimento e plano para vazamento: `docs/
 ## Limites conhecidos
 
 - Quem administra o Supabase enxerga tudo, inclusive identidades, e essas consultas **não** aparecem no registro de acessos.
-- Só alertas P0 geram aviso. Voluntários precisam abrir o portal para ver convites novos.
+- Nada gera aviso por mensagem: a coordenação e os voluntários precisam abrir o portal para ver pedidos e convites novos.
 - A proteção contra robôs encarece envios em massa, mas não os impede por completo.
 - As identidades ficam separadas e o disco do Supabase é criptografado, mas não há criptografia extra campo a campo.
 - Comparar as estatísticas de um mês com as do seguinte pode revelar variações pequenas. Não publique séries mensais sem revisão.

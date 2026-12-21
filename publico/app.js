@@ -130,7 +130,7 @@ function ajuda1() {
 function perigoAgora() {
   mostrar('Ligue 190 agora', [
     h('div', { classe: 'alerta' }, p('Se não puder falar, peça a alguém para ligar por você.'), p('Se der, vá para um lugar com outras pessoas.'), ligar('190')),
-    p('Nossa equipe não consegue chegar até você. Se quiser, deixe um contato, e a coordenação recebe um alerta.'),
+    p('Nossa equipe não consegue chegar até você. Se quiser, deixe um contato: seu pedido fica no topo da fila da coordenação.'),
     p('O atendimento depende da disponibilidade da equipe, e a resposta pode demorar. Não espere por nós para ligar 190.'),
     h('div', { classe: 'acoes' }, bt('Deixar meu contato', ajuda2, 'claro'), bt('Voltar', ajuda1, 'link'))], { voltar: ajuda1 });
 }

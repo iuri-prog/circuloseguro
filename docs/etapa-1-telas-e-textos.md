@@ -73,7 +73,7 @@ Risco e idade vêm primeiro, para orientar antes de pedir qualquer dado.
 >
 > Se der, vá para um lugar com outras pessoas.
 >
-> Nossa equipe não consegue chegar até você. Se quiser, deixe um contato, e a coordenação recebe um alerta.
+> Nossa equipe não consegue chegar até você. Se quiser, deixe um contato: seu pedido fica no topo da fila da coordenação.
 >
 > O atendimento depende da disponibilidade da equipe, e a resposta pode demorar. Não espere por nós para ligar 190.
 
