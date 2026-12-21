@@ -93,8 +93,9 @@ td.num, th.num { text-align: right; padding-right: 0; font-variant-numeric: tabu
 .totais div { display: flex; flex-direction: column; }
 .grade { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
 .grade .folha { margin: 0; }
-.qr { width: 12rem; height: 12rem; background: #fff; display: block; margin: 0 0 1rem; }
-.segredo { overflow-wrap: anywhere; font-weight: 700; }
+/* O QR do Supabase é muito denso: pequeno, a câmera não lê. */
+.qr { width: 100%; max-width: 28rem; height: auto; background: #fff; display: block; margin: 0 0 1rem; }
+.segredo { overflow-wrap: anywhere; font-weight: 700; font-size: 1.15rem; }
 
 #aviso { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; margin: 0 auto; width: fit-content; max-width: calc(100% - 2rem); background: var(--mata-escura); color: #fff; padding: .7rem 1.1rem; border-radius: 6px; z-index: 4; }
 #aviso:empty { display: none; }

@@ -56,8 +56,8 @@ export async function conectar({ url, chavePublica }) {
     async iniciar2f() {
       const { all } = ver(await cli.auth.mfa.listFactors());
       for (const f of all.filter((x) => x.status === 'unverified')) await cli.auth.mfa.unenroll({ factorId: f.id });
-      const d = ver(await cli.auth.mfa.enroll({ factorType: 'totp', issuer: 'Portal da equipe' }));
-      return { id: d.id, qr: d.totp.qr_code, segredo: d.totp.secret };
+      const d = ver(await cli.auth.mfa.enroll({ factorType: 'totp', issuer: 'Equipe' })); // nome curto: menos quadradinhos no QR
+      return { id: d.id, qr: d.totp.qr_code.replace('<svg ', '<svg shape-rendering="crispEdges" '), segredo: d.totp.secret };
     },
     async verificar(codigo, id) {
       const factorId = id ?? ver(await cli.auth.mfa.listFactors()).totp[0]?.id;

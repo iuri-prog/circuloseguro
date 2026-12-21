@@ -147,7 +147,8 @@ const ACESSO = {
       h('div', { classe: 'folha' }, h('ol', {}, h('li', {}, 'Instale um aplicativo autenticador no celular, se ainda não tiver.'),
         h('li', {}, 'No aplicativo, escolha adicionar conta e leia o código abaixo.'), h('li', {}, 'Digite aqui os 6 números que aparecerem.')),
       f.qr && h('img', { classe: 'qr', src: f.qr, alt: 'Código QR para o aplicativo autenticador. Se não puder ler, use a chave em texto.' }),
-      h('details', {}, h('summary', {}, 'Não consigo ler o código QR'), h('p', {}, 'Digite esta chave no aplicativo: ', h('span', { classe: 'segredo' }, f.segredo))),
+      h('h2', {}, 'Se a câmera não ler'), h('p', {}, 'No aplicativo, toque em + e em "Inserir chave de configuração". Dê o nome "Equipe", digite a chave abaixo e escolha o tipo "Baseado em tempo".'),
+      h('p', { classe: 'segredo' }, f.segredo.match(/.{1,4}/g).join(' ')), h('p', { classe: 'suave' }, 'Não mostre o código nem a chave a ninguém, e não envie foto desta tela.'),
       formulario(codigo(), 'Confirmar', async (d) => { await api.verificar(d.codigo, f.id); await seguir(); })));
   },
   codigo() {
