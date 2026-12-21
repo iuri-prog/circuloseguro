@@ -82,5 +82,8 @@ export const TIPO = { sexual: 'Assédio ou violência sexual', golpe: 'Golpe ou 
   outro: 'Outro', nao_sei: 'Não sabe definir' };
 export const SITUACAO = { proposto: 'Convite enviado', aceito: 'Aceito, falta a concordância da vítima', em_atendimento: 'Em atendimento',
   recusado: 'Recusado', expirado: 'Sem resposta no prazo', sem_concordancia: 'A vítima não concordou', interrompido: 'Interrompido', concluido: 'Concluído' };
+export const SINAL = { risco_imediato: 'Está em perigo agora', perigo_incerto: 'Não sabe se está em perigo', risco_a_vida: 'Pensa em tirar a própria vida', ameaca_em_curso: 'Ameaça, agressão ou sem poder sair',
+  agressao_em_curso: 'Agressão em curso', carcere: 'Cárcere', violencia_sexual_recente: 'Violência sexual recente', contato_continuo: 'A pessoa continua procurando ou perseguindo', chantagem: 'Chantagem', perseguicao: 'Perseguição',
+  perda_em_andamento: 'Ainda perde dinheiro', sofrimento_intenso: 'Sofrimento intenso', prazo_juridico: 'Prazo na Justiça' };
 export const tipos = (l) => l.map((t) => TIPO[t]).join('; ') || 'Não informado';
 export const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');

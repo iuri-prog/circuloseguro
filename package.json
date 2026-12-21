@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "start": "node demo/servidor.js",
+    "publico": "node demo/servidor.js --publico",
     "real": "node demo/servidor.js --real",
+    "publico:real": "node demo/servidor.js --publico --real",
     "test": "node --test testes/*.test.js"
   },
   "dependencies": {

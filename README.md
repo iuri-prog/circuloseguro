@@ -1,6 +1,6 @@
-# Círculo Seguro: portal da equipe
+# Círculo Seguro
 
-Área de voluntários, triagem e coordenação. **Não use dados reais** antes das revisões jurídica, psicológica e de segurança.
+Portal público (pedido de ajuda e relato) e área da equipe (voluntários, triagem e coordenação). **Não use dados reais** antes das revisões jurídica, psicológica e de segurança.
 
 ## Ver a demonstração
 
@@ -11,13 +11,16 @@ npm install
 npm start
 ```
 
-Abra http://localhost:4173, escolha um perfil e use o código `000000`.
+Área da equipe: abra http://localhost:4173, escolha um perfil e use o código `000000`.
+
+Portal público: rode `npm run publico` e abra http://localhost:4174. As duas demonstrações usam bancos separados: o que você envia em uma não aparece na outra.
 
 ## Pastas
 
 | Pasta | O que é |
 |---|---|
-| `portal/` | O site. É a **única** pasta que deve ir para a hospedagem |
+| `publico/` | O portal público. Preencha horário, responsável e contato em `config.js` |
+| `portal/` | A área da equipe. Hospede em outro endereço, separado do portal público |
 | `supabase/` | Banco, permissões e configuração de acesso |
 | `demo/` | Demonstração com dados fictícios. Nunca rode estes SQL no Supabase |
 | `testes/` | `npm test` confere permissões e regras da fila no SQL real |
@@ -26,6 +29,7 @@ Abra http://localhost:4173, escolha um perfil e use o código `000000`.
 
 | | Coordenação | Triagem | Psicologia e jurídico | Divulgação |
 |---|---|---|---|---|
+| Relato e mensagens | Sim | Sim | Não | Não |
 | Fila e casos | Sim | Sim | Só convites e casos próprios | Não |
 | Contato da vítima | Sim, com motivo | Sim, com motivo | Só após aceite e concordância | Não |
 | Escolher voluntário, aprovar equipe, impedimentos | Sim | Não | Não | Não |
@@ -49,7 +53,7 @@ npx supabase config diff --remote
 npx supabase config push --remote
 ```
 
-O Supabase Advisor mostra 24 avisos "Signed-In Users Can Execute SECURITY DEFINER Function". São esperados: essas funções são a única porta de entrada, e cada uma confere segundo fator, cadastro e perfil.
+O Supabase Advisor mostra um aviso "Can Execute SECURITY DEFINER Function" para cada função `cs_` e `pub_`. São esperados: elas são a única porta de entrada. As `cs_` conferem segundo fator, cadastro e perfil; as `pub_` só recebem dados ou exigem o código.
 
 ### Primeiras duas pessoas da coordenação
 
@@ -64,8 +68,31 @@ select id, 'NOME DA PESSOA', 'coordenacao', 'ativo' from auth.users where email 
 
 Confirme a identidade da pessoa por outro meio. Depois, em Authentication > Users, remova o segundo fator dela. No próximo acesso, o portal pede um novo.
 
+## Abrir o portal público
+
+Ele nasce **fechado**: o próprio banco recusa pedidos e relatos. Só abre quando houver duas pessoas ativas na coordenação e as três revisões estiverem registradas. No SQL Editor, com as datas verdadeiras:
+
+```sql
+update privado.configuracao set
+  revisao_juridica_em = 'AAAA-MM-DD', revisao_psicologica_em = 'AAAA-MM-DD', revisao_seguranca_em = 'AAAA-MM-DD';
+```
+
+Para fechar na hora: `update privado.configuracao set revisao_seguranca_em = null;`. Quem já tem código continua conseguindo ler e escrever.
+
+### Como o portal protege quem relata
+
+- Relato anônimo não guarda nome nem contato. O portal não grava nada no aparelho.
+- O código é guardado embaralhado (hash) e não pode ser recuperado. Com ele, a pessoa vê mensagens e autorizações, nunca o relato.
+- O relato original não pode ser alterado. Correções entram como mensagem.
+- Se o relato citar alguém da equipe, essa pessoa perde o acesso ao caso na hora. A comparação é por nome e pode errar para os dois lados: a triagem deve conferir, e a coordenação pode desfazer.
+- Dados da pessoa apontada ficam separados. Ninguém da equipe os vê pelo portal até a etapa 5.
+
 ## Antes de receber dados reais
 
+- [ ] Aviso por mensagem para alertas P0
+- [ ] Proteção contra envio em massa por robôs: hoje não há limite de pedidos novos
+- [ ] WhatsApp do 180 testado
+- [ ] Textos do portal **[VALIDAR COM ADVOGADA] [VALIDAR COM PSICÓLOGA]**: ver `docs/etapa-1-telas-e-textos.md`
 - [ ] Transferência internacional: o banco fica nos EUA (`us-west-2`) **[VALIDAR COM ADVOGADA]**
 - [ ] Quem é o controlador dos dados, já que não há CNPJ **[VALIDAR COM ADVOGADA]**
 - [ ] Prazos de guarda e exclusão, e o que fazer com o registro de acessos **[VALIDAR COM ADVOGADA]**
@@ -84,4 +111,6 @@ Confirme a identidade da pessoa por outro meio. Depois, em Authentication > User
 - Ainda não há notificações: alertas P0 e convites só aparecem para quem abre o portal.
 - O prazo de um convite vencido só volta à fila quando a triagem ou a coordenação abre a fila.
 - Comparar as estatísticas de um mês com as do seguinte pode revelar variações pequenas. Não publique séries mensais sem revisão.
-- Ainda não existem: portal público, relatos, pessoas apontadas, mapa de conexões e exportação para autoridades.
+- O Supabase registra o endereço IP de quem acessa nos registros técnicos dele, inclusive em relatos anônimos. Conferir por quanto tempo e informar na privacidade. **[VALIDAR COM ADVOGADA]**
+- "Sair rápido" tira o portal do botão "voltar", mas não do histórico do navegador.
+- Ainda não existem: leitura de pessoas apontadas, mapa de conexões e exportação para autoridades.

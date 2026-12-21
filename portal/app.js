@@ -1,5 +1,5 @@
 import config from './config.js';
-import { h, avisar, botao, campo, marcar, formulario, confirmar, data, ha, prioridade, pares, tipos, PAPEL, TIPO, SITUACAO, UFS } from './ui.js';
+import { h, avisar, botao, campo, marcar, formulario, confirmar, data, ha, prioridade, pares, tipos, PAPEL, TIPO, SITUACAO, SINAL, UFS } from './ui.js';
 
 const conteudo = document.getElementById('conteudo');
 const topo = document.getElementById('topo');
@@ -197,7 +197,7 @@ async function telaConvites() {
         }, 'claro')))) : [h('div', { classe: 'folha' }, h('p', {}, 'Nenhum convite no momento. Mantenha sua disponibilidade em dia para receber novos.'))])];
 }
 
-const mostrarContato = (c) => pares([['Chamar de', c.apelido], ['Contato', c.contato], ['Forma', c.forma || 'Não informada'], ['Horário', c.horario || 'Não informado']]);
+const mostrarContato = (c) => !c ? h('p', {}, 'Esta pessoa escolheu ficar anônima. A conversa é feita pela triagem, nas mensagens do caso.') : pares([['Chamar de', c.apelido], ['Contato', c.contato], ['Forma', c.forma || 'Não informada'], ['Horário', c.horario || 'Não informado']]);
 
 async function telaMeusCasos() {
   const l = await api.rpc('cs_meus_casos');
@@ -256,6 +256,29 @@ async function telaFila() {
       : h('div', { classe: 'folha' }, h('p', {}, 'Nenhum caso aberto.'))];
 }
 
+const QUEM = { vitima: 'A pessoa que viveu isso', testemunha: 'Testemunha', terceiro: 'Alguém contando por outra pessoa' };
+const DETALHES = { quando: 'Quando', onde: 'Onde', testemunhas: 'Quem viu ou sabe', bo: 'B.O.', provas: 'O que guardou', valor: 'Valor', datas: 'Datas dos pagamentos', pagamento: 'Forma de pagamento', prometido: 'O que foi prometido', comprovantes: 'Comprovantes' };
+const DE_QUEM = { mensagem: 'A pessoa escreveu', adendo: 'A pessoa acrescentou ao relato', pedido_dados: 'Pedido sobre os dados: levar à coordenação' };
+
+// Relato e mensagens só abrem a pedido, porque cada leitura fica registrada.
+function relatoEMensagens(id) {
+  const lugar = h('div', { 'aria-live': 'polite' });
+  const abrir = async () => {
+    const x = await api.rpc('cs_relato', { p_caso: id });
+    lugar.replaceChildren(...[
+      x.relato && [h('h3', {}, 'Relato original'), pares([['Quem conta', QUEM[x.relato.quem]], ...Object.entries(DETALHES).filter(([k]) => x.relato.detalhes[k]).map(([k, t]) => [t, x.relato.detalhes[k]])]),
+        h('p', { classe: 'texto' }, x.relato.texto || 'A pessoa não escreveu texto.')],
+      x.tem_apontado && h('p', { classe: 'nota' }, 'Há dados de pessoa apontada. Só o jurídico autorizado poderá ver.'),
+      h('h3', {}, 'Mensagens'),
+      x.mensagens.length ? h('ul', { classe: 'mensagens' }, x.mensagens.map((m) => h('li', { classe: m.autor }, h('p', {}, h('strong', {}, m.autor === 'equipe' ? `Equipe (${m.quem})` : DE_QUEM[m.tipo]), ', ' + data(m.em)), h('p', { classe: 'texto' }, m.texto)))) : h('p', {}, 'Nenhuma mensagem ainda.'),
+      formulario(campo('Escrever para a pessoa', 'texto', { linhas: 3, required: true, maxlength: 5000, ajuda: 'Ela lê no portal, com o código. Outra pessoa pode estar olhando: não escreva detalhes do caso.' }), 'Enviar mensagem',
+        async (d) => { await api.rpc('cs_enviar_mensagem', { p_caso: id, p_texto: d.texto }); await abrir(); avisar('Mensagem enviada.'); }),
+    ].flat().filter(Boolean));
+  };
+  lugar.append(botao('Abrir relato e mensagens', abrir));
+  return h('section', { classe: 'folha' }, h('h2', {}, 'Relato e mensagens'), h('p', { classe: 'suave' }, 'Abra só se precisar. A leitura fica registrada com seu nome.'), lugar);
+}
+
 const MOTIVOS = [['primeiro_contato', 'Primeiro contato'], ['concordancia', 'Perguntar se concorda com o voluntário'], ['retorno', 'Retorno combinado'], ['emergencia', 'Emergência']];
 
 async function telaCaso(id) {
@@ -288,8 +311,10 @@ async function telaCaso(id) {
     c.menor_de_18 && h('section', { classe: 'alerta', 'aria-label': 'Menor de 18' }, h('h2', {}, 'Menor de 18'),
       h('p', {}, 'Não peça relato nem envie convite. Oriente o Disque 100 e o Conselho Tutelar, e siga o protocolo. [VALIDAR COM ADVOGADA] [VALIDAR COM PSICÓLOGA]')),
     p === 'P1' && h('p', { classe: 'nota' }, 'Em violência sexual recente, oriente procurar o SUS o quanto antes: não é preciso B.O. Para mulheres, também o Ligue 180. Se houve Pix recente, oriente falar com o banco e pedir a devolução pelo MED.'),
+    !c.consentimentos.apoio && h('p', { classe: 'erro' }, 'Sem consentimento de apoio. Não faça contato para atendimento.'),
     h('div', { classe: 'colunas' },
       h('div', {},
+        relatoEMensagens(id),
         h('section', { classe: 'folha' }, h('h2', {}, 'Resumo mínimo'), formulario(
           campo('O que o voluntário vai ler antes de aceitar', 'resumo', { linhas: 4, maxlength: 400, valor: c.resumo_minimo, ajuda: 'Sem nome, apelido, cidade, grupo, pessoa apontada ou detalhes do ocorrido.' }), 'Salvar resumo',
           async (d) => fazer('cs_salvar_resumo', { p_caso: id, p_resumo: d.resumo }, 'Resumo salvo.'))),
@@ -301,7 +326,7 @@ async function telaCaso(id) {
               botao('Não concordou', () => fazer('cs_registrar_concordancia', { p_id: e.id, p_concorda: false }, 'Caso de volta à fila.'), 'claro'))))),
           convite, !convite && !c.encaminhamentos.length && h('p', { classe: 'suave' }, coord ? 'O convite fica disponível depois de confirmar uma prioridade de P1 a P3.' : 'A coordenação escolhe quem convidar.'))),
       h('div', {},
-        h('section', { classe: 'folha' }, h('h2', {}, 'Dados do caso'), pares([['Tipo', tipos(c.categorias)], ['UF', c.uf ?? 'Não informada'], ['Ajuda pedida', c.areas.map((a) => PAPEL[a]).join(' e ')], ['Chegou em', data(c.criado_em)],
+        h('section', { classe: 'folha' }, h('h2', {}, 'Dados do caso'), pares([['Origem', (c.origem === 'relato' ? 'Relato' : 'Pedido de ajuda') + (c.anonimo ? ' anônimo' : '')], ['Sinais', c.sinais.map((s) => SINAL[s]).join('; ') || 'Nenhum informado'], ['Tipo', tipos(c.categorias)], ['UF', c.uf ?? 'Não informada'], ['Ajuda pedida', c.areas.map((a) => PAPEL[a]).join(' e ')], ['Chegou em', data(c.criado_em)],
           ['Apoio', c.consentimentos.apoio ? 'Consentiu' : 'Sem consentimento'], ['Dossiê para autoridades', c.consentimentos.dossie ? 'Consentiu' : 'Sem consentimento'], ['Conteúdo público', c.consentimentos.publico ? 'Consentiu' : 'Sem consentimento']])),
         h('section', { classe: 'folha' }, h('h2', {}, 'Prioridade'), formulario(campo('Prioridade confirmada', 'p', { valor: p, opcoes: [['P0', 'P0: risco imediato'], ['P1', 'P1: violência recente, ameaça ou perda em andamento'], ['P2', 'P2: sofrimento intenso ou prazo próximo'], ['P3', 'P3: demais casos']] }),
           'Confirmar prioridade', async (d) => fazer('cs_confirmar_prioridade', { p_caso: id, p_prioridade: d.p }, 'Prioridade confirmada.'))),
@@ -353,12 +378,13 @@ async function telaEquipe() {
   }).filter(Boolean)].flat();
 }
 
-const ACAO = { cadastro_enviado: 'Enviou cadastro', disponibilidade_atualizada: 'Atualizou disponibilidade', vinculos_atualizados: 'Mudou os vínculos declarados', convite_enviado: 'Enviou convite',
+const ACAO = { relato_lido: 'Abriu relato e mensagens', mensagem_enviada: 'Escreveu para a pessoa', autorizacao_dada: 'A pessoa deu uma autorização', autorizacao_retirada: 'A pessoa retirou uma autorização', impedimento_automatico: 'Impedimento automático: possível citação no relato',
+  cadastro_enviado: 'Enviou cadastro', disponibilidade_atualizada: 'Atualizou disponibilidade', vinculos_atualizados: 'Mudou os vínculos declarados', convite_enviado: 'Enviou convite',
   convite_aceito: 'Aceitou convite', convite_recusado: 'Recusou convite', convite_expirado: 'Convite venceu sem resposta', contato_visto: 'Viu o contato da pessoa', atendimento_concluido: 'Concluiu atendimento',
   caso_aberto: 'Abriu o caso', prioridade_confirmada: 'Confirmou prioridade', p0_assumido: 'Assumiu alerta P0', resumo_editado: 'Editou o resumo', vitima_concordou: 'Registrou concordância da vítima',
   vitima_nao_concordou: 'Registrou que a vítima não concordou', impedimento_marcado: 'Marcou impedimento', impedimento_retirado: 'Retirou impedimento', caso_encerrado: 'Encerrou o caso',
   etapa_conferida: 'Conferiu etapa do cadastro', etapa_desfeita: 'Desfez etapa do cadastro', cadastro_ativo: 'Liberou acesso', cadastro_suspenso: 'Suspendeu acesso', cadastro_recusado: 'Não aprovou cadastro' };
-const DETALHE = Object.fromEntries([...MOTIVOS, ['atendimento', 'Atendimento'], ['registro', 'Registro profissional'], ['entrevista', 'Entrevista'], ['conflito', 'Conflito de interesse'], ['termo', 'Termo de sigilo']]);
+const DETALHE = Object.fromEntries([...MOTIVOS, ['atendimento', 'Atendimento'], ['apoio', 'Apoio'], ['dossie', 'Dossiê'], ['publico', 'Conteúdo público'], ['registro', 'Registro profissional'], ['entrevista', 'Entrevista'], ['conflito', 'Conflito de interesse'], ['termo', 'Termo de sigilo']]);
 
 async function telaAcessos() {
   const l = await api.rpc('cs_acessos');

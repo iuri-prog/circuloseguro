@@ -46,3 +46,12 @@ select case when i%5=0 then '{chantagem}' when i%3=0 then '{sofrimento_intenso}'
   case when i%4=0 then '{golpe,pressao}' when i%4=1 then '{pressao}' when i%4=2 then '{manipulacao,golpe}' else '{ameaca}' end::text[],
   case when i%2=0 then 'SP' when i%3=0 then 'RJ' when i%23=0 then 'AC' else 'MG' end, d, d + interval '10 days'
 from (select i, date_trunc('month', now()) - ((i%4)*30 + 15) * interval '1 day' d from generate_series(1,64) i) t;
+
+-- Portal público aberto só na demonstração.
+update privado.configuracao set revisao_juridica_em = current_date, revisao_psicologica_em = current_date, revisao_seguranca_em = current_date;
+update privado.casos set origem = 'relato' where id = '00000000-0000-4000-9000-000000000002';
+insert into privado.relatos (caso_id, quem, texto, detalhes) values ('00000000-0000-4000-9000-000000000002', 'vitima',
+  'Relato inventado para demonstração. Paguei por um serviço, e depois passaram a cobrar mais, dizendo que algo ruim aconteceria se eu parasse.',
+  '{"valor":"R$ 1.000 (fictício)","pagamento":"Pix","provas":"Mensagens e comprovantes"}');
+insert into privado.mensagens (caso_id, autor, tipo, texto) values
+  ('00000000-0000-4000-9000-000000000002', 'pessoa', 'adendo', 'Texto fictício: lembrei que guardei os áudios.');

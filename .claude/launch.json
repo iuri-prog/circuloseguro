@@ -1,4 +1,41 @@
-{ "version": "0.0.1", "configurations": [
-  { "name": "portal-demo", "runtimeExecutable": "node", "runtimeArgs": ["demo/servidor.js"], "port": 4173 },
-  { "name": "portal-real", "runtimeExecutable": "node", "runtimeArgs": ["demo/servidor.js", "--real"], "port": 4173 }
-] }
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "portal-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demo/servidor.js"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "portal-real",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demo/servidor.js",
+        "--real"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "publico-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demo/servidor.js",
+        "--publico"
+      ],
+      "port": 4174
+    },
+    {
+      "name": "publico-real",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "demo/servidor.js",
+        "--publico",
+        "--real"
+      ],
+      "port": 4174
+    }
+  ]
+}
