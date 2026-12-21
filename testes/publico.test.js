@@ -19,15 +19,17 @@ const ultimo = async () => (await db.query(`select c.* from privado.casos c join
   order by c.criado_em desc limit 1`)).rows[0];
 const impedidos = async (id) => (await db.query('select perfil_id from privado.impedimentos where caso_id = $1 order by 1', [id])).rows.map((r) => r.perfil_id);
 
-test('fechado por padrão: exige as três revisões e duas pessoas na coordenação', async () => {
+test('fechado por padrão: exige as três revisões e alguém na coordenação', async () => {
   await db.exec('update privado.configuracao set revisao_seguranca_em = null');
   assert.equal(await pub('pub_aberto'), false);
   await assert.rejects(ajuda(), /ainda não está recebendo/);
   await assert.rejects(relato(), /ainda não está recebendo/);
   await db.exec('update privado.configuracao set revisao_seguranca_em = current_date');
   await db.query("update privado.perfis set situacao = 'suspenso' where id = $1", [u(2)]);
-  assert.equal(await pub('pub_aberto'), false);
-  await db.query("update privado.perfis set situacao = 'ativo' where id = $1", [u(2)]);
+  assert.equal(await pub('pub_aberto'), true, 'uma pessoa na coordenação basta');
+  await db.query("update privado.perfis set situacao = 'suspenso' where papel = 'coordenacao'");
+  assert.equal(await pub('pub_aberto'), false, 'sem ninguém na coordenação, fecha');
+  await db.query("update privado.perfis set situacao = 'ativo' where papel = 'coordenacao'");
   assert.equal(await pub('pub_aberto'), true);
 });
 

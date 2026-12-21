@@ -60,9 +60,9 @@ npx supabase config push --remote
 
 O Supabase Advisor mostra um aviso "Can Execute SECURITY DEFINER Function" para cada função `cs_` e `pub_`. São esperados: elas são a única porta de entrada. As `cs_` conferem segundo fator, cadastro e perfil; as `pub_` só recebem dados ou exigem o código.
 
-### Primeiras duas pessoas da coordenação
+### Pessoas da coordenação
 
-São necessárias duas, para que uma possa tratar um caso que cite a outra. Cada uma cria a conta em "Quero ser voluntário", confirma o e-mail e **para antes de preencher o cadastro**. Depois, no SQL Editor, rode uma vez para cada:
+Uma basta para abrir, mas o ideal são duas: uma trata um caso que cite a outra. Cada uma cria a conta em "Quero ser voluntário", confirma o e-mail e **para antes de preencher o cadastro**. Depois, no SQL Editor, rode uma vez para cada:
 
 ```sql
 insert into privado.perfis (id, nome, papel, situacao)
@@ -77,7 +77,7 @@ Confirme a identidade da pessoa por outro meio. Depois, em Authentication > User
 
 Ele nasce **fechado**: o próprio banco recusa pedidos e relatos. Entre na área da equipe como coordenação e abra **Situação do portal**. A tela mostra o que falta e abre o portal sozinha quando tudo estiver pronto:
 
-1. duas pessoas na coordenação;
+1. pelo menos uma pessoa na coordenação (o responsável decidiu abrir só com ele; com uma pessoa só, um relato que a cite fica sem ninguém da coordenação para cuidar, então convide uma segunda assim que puder);
 2. verificação automática funcionando (já vem ligada);
 3. revisões jurídica, psicológica e de segurança registradas, só depois de feitas de verdade.
 

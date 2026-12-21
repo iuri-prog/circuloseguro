@@ -448,7 +448,7 @@ async function telaSituacao() {
     h('section', { classe: s.aberto ? 'folha' : 'alerta' }, h('h2', {}, s.aberto ? 'O portal público está aberto' : 'O portal público está fechado'),
       h('p', {}, s.aberto ? 'Pessoas podem pedir ajuda e enviar relatos agora.' : 'Quem entra vê os canais oficiais e o aviso de que ainda não recebemos pedidos. Ele abre sozinho quando tudo abaixo estiver pronto.')),
     h('div', { classe: 'folha' }, h('ul', { classe: 'itens' },
-      item(s.coordenadores >= 2, 'Duas pessoas na coordenação', `Hoje: ${s.coordenadores}. Se um caso citar uma, a outra cuida.`),
+      item(s.coordenadores >= 1, 'Alguém na coordenação', `Hoje: ${s.coordenadores}.`, s.coordenadores < 2 ? ' Com uma pessoa só, um relato que cite essa pessoa fica sem ninguém da coordenação para cuidar. Convide uma segunda assim que puder.' : ' Se um caso citar uma, a outra cuida.'),
       item(s.rotina_ok, 'Verificação automática', s.rotina_ok ? 'O banco confere prazos a cada minuto.' : 'A verificação automática parou. Chame quem cuida do sistema.'),
       h('li', {}, h('h3', {}, 'Risco imediato'), h('p', {}, 'Ninguém é avisado por mensagem. Um pedido com risco imediato aparece no topo da fila: a coordenação precisa entrar com frequência.')),
       REVISOES.map(([t, nome, quem]) => { const x = s.revisoes[t]; return h('li', {}, h('h3', {}, nome),
