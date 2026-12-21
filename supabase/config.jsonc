@@ -16,7 +16,7 @@
   "auth": {
     // Endereço da área da equipe: é para onde vão os links de confirmação e troca de senha.
     "site_url": "https://circuloseguro-equipe.netlify.app",
-    "additional_redirect_urls": [],
+    "additional_redirect_urls": ["https://equipe.circulodeapoio.org/", "https://circuloseguro-equipe.netlify.app/"],
     "enable_signup": true,
     "enable_anonymous_sign_ins": false,
     "minimum_password_length": 12,
