@@ -35,7 +35,7 @@ export async function percorrer() {
     document.querySelector(`.fila [aria-label="Abrir ${c}"]`).click();
     await ate(() => h1() === 'Caso ' + c, c); await conferir(c);
   }
-  await aba('Equipe'); await aba('Registro de acessos'); await aba('Estatísticas');
+  await aba('Equipe'); await aba('Registro de acessos'); await aba('Estatísticas'); await aba('Situação do portal');
   await entrar('04', 'Convites'); await conferir('Convites'); await aba('Meus casos'); await aba('Disponibilidade');
   await entrar('03', 'Fila de casos'); await conferir('Fila da triagem');
   await entrar('07', 'Estatísticas'); await conferir('Divulgação');

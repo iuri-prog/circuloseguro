@@ -70,14 +70,24 @@ Confirme a identidade da pessoa por outro meio. Depois, em Authentication > User
 
 ## Abrir o portal público
 
-Ele nasce **fechado**: o próprio banco recusa pedidos e relatos. Só abre quando houver duas pessoas ativas na coordenação e as três revisões estiverem registradas. No SQL Editor, com as datas verdadeiras:
+Ele nasce **fechado**: o próprio banco recusa pedidos e relatos. Entre na área da equipe como coordenação e abra **Situação do portal**. A tela mostra o que falta e abre o portal sozinha quando tudo estiver pronto:
 
-```sql
-update privado.configuracao set
-  revisao_juridica_em = 'AAAA-MM-DD', revisao_psicologica_em = 'AAAA-MM-DD', revisao_seguranca_em = 'AAAA-MM-DD';
-```
+1. duas pessoas na coordenação;
+2. verificação automática funcionando (já vem ligada);
+3. alerta no Telegram ligado e testado;
+4. revisões jurídica, psicológica e de segurança registradas, só depois de feitas de verdade.
 
-Para fechar na hora: `update privado.configuracao set revisao_seguranca_em = null;`. Quem já tem código continua conseguindo ler e escrever.
+Desfazer uma revisão fecha o portal na hora. Ele também fecha sozinho se a verificação automática parar por 15 minutos. Quem já tem código continua lendo e escrevendo.
+
+### Ligar o alerta no Telegram
+
+1. No Telegram, abra uma conversa com **@BotFather**, envie `/newbot` e siga as perguntas. Escolha um nome neutro, como "Avisos da equipe".
+2. Ele devolve um **token**. Não mande esse token a ninguém, nem por chat. Guarde-o no Supabase: menu *Integrations > Vault > Secrets > Add new secret*, com o nome `telegram_token`.
+3. Crie um grupo no Telegram só com a coordenação e adicione o bot.
+4. Em **Situação do portal**, toque em **Ligar o Telegram**, envie no grupo a mensagem que aparecer e toque em **Já enviei**.
+5. Toque em **Enviar teste** e, quando chegar, em **O teste chegou**.
+
+O aviso diz só "Há um alerta no portal da equipe". Repete a cada 15 minutos nas primeiras 2 horas e depois de hora em hora, até alguém assumir. Quem está impedido de ver o caso também recebe o aviso, mas não encontra nada na fila.
 
 ### Como o portal protege quem relata
 
@@ -89,8 +99,6 @@ Para fechar na hora: `update privado.configuracao set revisao_seguranca_em = nul
 
 ## Antes de receber dados reais
 
-- [ ] Aviso por mensagem para alertas P0
-- [ ] Proteção contra envio em massa por robôs: hoje não há limite de pedidos novos
 - [ ] WhatsApp do 180 testado
 - [ ] Textos do portal **[VALIDAR COM ADVOGADA] [VALIDAR COM PSICÓLOGA]**: ver `docs/etapa-1-telas-e-textos.md`
 - [ ] Transferência internacional: o banco fica nos EUA (`us-west-2`) **[VALIDAR COM ADVOGADA]**
@@ -102,14 +110,15 @@ Para fechar na hora: `update privado.configuracao set revisao_seguranca_em = nul
 - [ ] Teste de segurança feito por alguém de fora
 - [ ] Backup do plano contratado conferido, com um teste de restauração
 - [ ] Serviço próprio de e-mail (SMTP): o que vem com o Supabase envia poucas mensagens
+- [ ] Responsável, e-mail e prazo de guarda preenchidos em `publico/config.js`
 - [ ] Hospedagem definida, com HTTPS, os cabeçalhos de `portal/_headers` e o endereço em `site_url` (`supabase/config.jsonc`)
 
 ## Limites conhecidos
 
 - Quem administra o Supabase enxerga tudo, inclusive identidades, e essas consultas **não** aparecem no registro de acessos.
+- Só alertas P0 geram aviso. Voluntários precisam abrir o portal para ver convites novos.
+- A proteção contra robôs encarece envios em massa, mas não os impede por completo.
 - As identidades ficam separadas e o disco do Supabase é criptografado, mas não há criptografia extra campo a campo.
-- Ainda não há notificações: alertas P0 e convites só aparecem para quem abre o portal.
-- O prazo de um convite vencido só volta à fila quando a triagem ou a coordenação abre a fila.
 - Comparar as estatísticas de um mês com as do seguinte pode revelar variações pequenas. Não publique séries mensais sem revisão.
 - O Supabase registra o endereço IP de quem acessa nos registros técnicos dele, inclusive em relatos anônimos. Conferir por quanto tempo e informar na privacidade. **[VALIDAR COM ADVOGADA]**
 - "Sair rápido" tira o portal do botão "voltar", mas não do histórico do navegador.

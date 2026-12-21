@@ -55,3 +55,5 @@ insert into privado.relatos (caso_id, quem, texto, detalhes) values ('00000000-0
   '{"valor":"R$ 1.000 (fictício)","pagamento":"Pix","provas":"Mensagens e comprovantes"}');
 insert into privado.mensagens (caso_id, autor, tipo, texto) values
   ('00000000-0000-4000-9000-000000000002', 'pessoa', 'adendo', 'Texto fictício: lembrei que guardei os áudios.');
+update privado.configuracao set telegram_chat = '1', telegram_nome = 'Grupo fictício', alerta_testado_em = now(), rotina_em = now() + interval '1 day',
+  revisao_juridica_por = 'Advogada Fictícia', revisao_psicologica_por = 'Psicóloga Fictícia', revisao_seguranca_por = 'Pessoa Fictícia';

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { novoBanco, u, caso } from './banco.js';
+import { resolver } from '../publico/prova.js';
 
 const { db, como, rpc } = await novoBanco();
 const pub = async (fn, args = {}) => {
@@ -11,8 +12,9 @@ const AJUDA = { p_perigo: 'nao', p_menor: false, p_ajuda: 'juridico', p_apelido:
   p_forma: 'Mensagem', p_horario: 'Noite', p_autoriza: true };
 const RELATO = { menor: false, quem: 'vitima', anonimo: true, texto: 'Texto fictício do relato.', categorias: ['golpe', 'manipulacao'],
   valor: 'R$ 500', apoio: true, dossie: true, publico: false };
-const ajuda = (x = {}) => pub('pub_pedir_ajuda', { ...AJUDA, ...x });
-const relato = (x = {}) => pub('pub_enviar_relato', { p: JSON.stringify({ ...RELATO, ...x }) });
+const prova = async () => resolver(await pub('pub_desafio'));
+const ajuda = async (x = {}) => pub('pub_pedir_ajuda', { ...AJUDA, ...x, p_prova: await prova() });
+const relato = async (x = {}) => pub('pub_enviar_relato', { p: JSON.stringify({ ...RELATO, ...x }), p_prova: await prova() });
 const ultimo = async () => (await db.query(`select c.* from privado.casos c join privado.acompanhamento a on a.caso_id = c.id
   order by c.criado_em desc limit 1`)).rows[0];
 const impedidos = async (id) => (await db.query('select perfil_id from privado.impedimentos where caso_id = $1 order by 1', [id])).rows.map((r) => r.perfil_id);
@@ -33,7 +35,7 @@ test('quem não entrou só alcança as funções públicas', async () => {
   const { rows } = await db.query(`select proname from pg_proc where pronamespace = 'public'::regnamespace
     and has_function_privilege('anon', oid, 'execute') order by 1`);
   assert.deepEqual(rows.map((r) => r.proname),
-    ['pub_aberto', 'pub_acompanhar', 'pub_autorizar', 'pub_enviar_relato', 'pub_escrever', 'pub_pedir_ajuda']);
+    ['pub_aberto', 'pub_acompanhar', 'pub_autorizar', 'pub_desafio', 'pub_enviar_relato', 'pub_escrever', 'pub_pedir_ajuda']);
 });
 
 test('pedido de ajuda: prioridade, área e código', async () => {

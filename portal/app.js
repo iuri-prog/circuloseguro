@@ -7,10 +7,10 @@ let api, eu = null, atual = null;
 
 const TELAS = {
   convites: ['Convites', telaConvites], meus: ['Meus casos', telaMeusCasos], disponibilidade: ['Disponibilidade', telaDisponibilidade],
-  fila: ['Fila', telaFila], equipe: ['Equipe', telaEquipe], acessos: ['Registro de acessos', telaAcessos], numeros: ['Estatísticas', telaNumeros],
+  fila: ['Fila', telaFila], equipe: ['Equipe', telaEquipe], acessos: ['Registro de acessos', telaAcessos], numeros: ['Estatísticas', telaNumeros], situacao: ['Situação do portal', telaSituacao],
 };
 const MENU = { psicologia: ['convites', 'meus', 'disponibilidade'], juridico: ['convites', 'meus', 'disponibilidade'],
-  triagem: ['fila'], coordenacao: ['fila', 'equipe', 'acessos', 'numeros'], divulgacao: ['numeros'] };
+  triagem: ['fila'], coordenacao: ['fila', 'equipe', 'acessos', 'numeros', 'situacao'], divulgacao: ['numeros'] };
 
 // ───────────── Navegação: o endereço nunca muda, para não guardar nada no histórico ─────────────
 
@@ -378,13 +378,14 @@ async function telaEquipe() {
   }).filter(Boolean)].flat();
 }
 
-const ACAO = { relato_lido: 'Abriu relato e mensagens', mensagem_enviada: 'Escreveu para a pessoa', autorizacao_dada: 'A pessoa deu uma autorização', autorizacao_retirada: 'A pessoa retirou uma autorização', impedimento_automatico: 'Impedimento automático: possível citação no relato',
+const ACAO = { revisao_registrada: 'Registrou uma revisão', revisao_desfeita: 'Desfez uma revisão', telegram_ligado: 'Ligou o Telegram', alerta_teste: 'Enviou alerta de teste', alerta_confirmado: 'Confirmou que o alerta chega',
+  relato_lido: 'Abriu relato e mensagens', mensagem_enviada: 'Escreveu para a pessoa', autorizacao_dada: 'A pessoa deu uma autorização', autorizacao_retirada: 'A pessoa retirou uma autorização', impedimento_automatico: 'Impedimento automático: possível citação no relato',
   cadastro_enviado: 'Enviou cadastro', disponibilidade_atualizada: 'Atualizou disponibilidade', vinculos_atualizados: 'Mudou os vínculos declarados', convite_enviado: 'Enviou convite',
   convite_aceito: 'Aceitou convite', convite_recusado: 'Recusou convite', convite_expirado: 'Convite venceu sem resposta', contato_visto: 'Viu o contato da pessoa', atendimento_concluido: 'Concluiu atendimento',
   caso_aberto: 'Abriu o caso', prioridade_confirmada: 'Confirmou prioridade', p0_assumido: 'Assumiu alerta P0', resumo_editado: 'Editou o resumo', vitima_concordou: 'Registrou concordância da vítima',
   vitima_nao_concordou: 'Registrou que a vítima não concordou', impedimento_marcado: 'Marcou impedimento', impedimento_retirado: 'Retirou impedimento', caso_encerrado: 'Encerrou o caso',
   etapa_conferida: 'Conferiu etapa do cadastro', etapa_desfeita: 'Desfez etapa do cadastro', cadastro_ativo: 'Liberou acesso', cadastro_suspenso: 'Suspendeu acesso', cadastro_recusado: 'Não aprovou cadastro' };
-const DETALHE = Object.fromEntries([...MOTIVOS, ['atendimento', 'Atendimento'], ['apoio', 'Apoio'], ['dossie', 'Dossiê'], ['publico', 'Conteúdo público'], ['registro', 'Registro profissional'], ['entrevista', 'Entrevista'], ['conflito', 'Conflito de interesse'], ['termo', 'Termo de sigilo']]);
+const DETALHE = Object.fromEntries([...MOTIVOS, ['atendimento', 'Atendimento'], ['apoio', 'Apoio'], ['dossie', 'Dossiê'], ['publico', 'Conteúdo público'], ['juridica', 'Jurídica'], ['psicologica', 'Psicológica'], ['seguranca', 'Segurança'], ['registro', 'Registro profissional'], ['entrevista', 'Entrevista'], ['conflito', 'Conflito de interesse'], ['termo', 'Termo de sigilo']]);
 
 async function telaAcessos() {
   const l = await api.rpc('cs_acessos');
@@ -407,6 +408,50 @@ async function telaNumeros() {
     h('div', { classe: 'folha' }, h('dl', { classe: 'totais' }, [['Casos recebidos', valor(e.total)], ['Encaminhados a voluntários', valor(e.encaminhados)], ['Tempo típico até a triagem', e.horas_ate_triagem === null ? 'Oculto' : `${String(e.horas_ate_triagem).replace('.', ',')} h`]]
       .map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v))))),
     h('div', { classe: 'grade' }, tabela('Por mês', e.mes, mes, crescente), tabela('Por prioridade', e.prioridade, undefined, crescente), tabela('Por UF', e.uf), tabela('Por tipo (um caso pode ter vários)', e.tipo, (k) => TIPO[k]))];
+}
+
+const REVISOES = [['juridica', 'Revisão jurídica', 'advogada'], ['psicologica', 'Revisão psicológica', 'psicóloga'], ['seguranca', 'Revisão de segurança', 'pessoa de segurança']];
+const dia = (d) => d.split('-').reverse().join('/');
+
+async function telaSituacao() {
+  const s = await api.rpc('cs_situacao');
+  const item = (ok, titulo, ...corpo) => h('li', {}, h('h3', {}, titulo), h('p', {}, h('strong', {}, ok ? 'Pronto. ' : 'Falta. '), ...corpo));
+  const lugar = h('div', { 'aria-live': 'polite' });
+  const ligar = async () => {
+    const codigo = await api.rpc('cs_telegram_codigo');
+    lugar.replaceChildren(h('p', {}, 'No grupo do Telegram em que o bot está, envie esta mensagem:'), h('p', { classe: 'segredo' }, '/ligar ' + codigo),
+      botao('Já enviei', async () => {
+        for (let i = 0; i < 10; i++) {
+          const nome = await api.rpc('cs_telegram_procurar');
+          if (nome) { await recarregar(); return avisar(`Telegram ligado: ${nome}.`); }
+          await new Promise((r) => setTimeout(r, 2000));
+        }
+        avisar('Ainda não achei a mensagem. Confira se o bot está no grupo e envie de novo.');
+      }));
+  };
+  const desfazer = (t, nome) => async () => {
+    if (await confirmar('Desfazer a revisão?', `O portal público fecha na hora, até registrar de novo: ${nome.toLowerCase()}.`, 'Desfazer', 'perigo')) await fazer('cs_registrar_revisao', { p_tipo: t, p_por: '' }, 'Revisão desfeita.');
+  };
+  return ['Situação do portal',
+    h('section', { classe: s.aberto ? 'folha' : 'alerta' }, h('h2', {}, s.aberto ? 'O portal público está aberto' : 'O portal público está fechado'),
+      h('p', {}, s.aberto ? 'Pessoas podem pedir ajuda e enviar relatos agora.' : 'Quem entra vê os canais oficiais e o aviso de que ainda não recebemos pedidos. Ele abre sozinho quando tudo abaixo estiver pronto.')),
+    h('div', { classe: 'folha' }, h('ul', { classe: 'itens' },
+      item(s.coordenadores >= 2, 'Duas pessoas na coordenação', `Hoje: ${s.coordenadores}. Se um caso citar uma, a outra cuida.`),
+      item(s.rotina_ok, 'Verificação automática', s.rotina_ok ? 'O banco confere alertas a cada minuto.' : 'A verificação de alertas parou. Chame quem cuida do sistema.'),
+      h('li', {}, h('h3', {}, 'Alerta de risco imediato no Telegram'), h('p', {}, h('strong', {}, s.alerta_testado_em ? 'Pronto. ' : 'Falta. '),
+        !s.token_ok ? 'Guarde o token do bot no cofre do Supabase, com o nome telegram_token. O passo a passo está no guia.'
+          : !s.telegram ? 'Ligue o grupo da coordenação ao bot.' : `Os avisos vão para "${s.telegram}", sem nenhum dado do caso.${s.alerta_testado_em ? ' Testado em ' + data(s.alerta_testado_em) + '.' : ' Envie um teste e confirme.'}`),
+        lugar, s.token_ok && h('div', { classe: 'linha' },
+          s.telegram && botao('Enviar teste', async () => { await api.rpc('cs_testar_alerta'); avisar('Teste enviado. Se chegou no Telegram, confirme.'); }, 'claro'),
+          s.telegram && !s.alerta_testado_em && botao('O teste chegou', () => fazer('cs_confirmar_alerta', {}, 'Alerta confirmado.')),
+          botao(s.telegram ? 'Trocar o grupo' : 'Ligar o Telegram', ligar, s.telegram ? 'claro' : undefined))),
+      REVISOES.map(([t, nome, quem]) => { const x = s.revisoes[t]; return h('li', {}, h('h3', {}, nome),
+        h('p', {}, h('strong', {}, x.em ? 'Pronto. ' : 'Falta. '), x.em ? `Feita por ${x.por ?? 'pessoa não informada'}, registrada em ${dia(x.em)}.` : 'Registre só depois que a pessoa aprovar de verdade.'),
+        x.em ? botao('Desfazer ' + nome.toLowerCase(), desfazer(t, nome), 'perigo') : h('details', {}, h('summary', {}, 'Registrar ' + nome.toLowerCase()),
+          formulario(campo(`Nome e registro da ${quem}`, 'por', { required: true, minlength: 5, maxlength: 160 }), 'Registrar aprovação', async (d) => {
+            if (await confirmar('Registrar a aprovação?', `Você declara que ${d.por} revisou e aprovou o portal. Isso fica no registro de acessos com seu nome.`, 'Registrar'))
+              await fazer('cs_registrar_revisao', { p_tipo: t, p_por: d.por }, 'Revisão registrada.');
+          }))); })))];
 }
 
 // ───────────── Sessão parada: avisa e sai ─────────────

@@ -1,4 +1,5 @@
 import config from './config.js';
+import { resolver } from './prova.js';
 
 // ───────────── Peças: todo texto entra como texto, nunca como HTML ─────────────
 
@@ -40,6 +41,8 @@ window.addEventListener('popstate', () => {
 });
 
 const inicio = () => { r = {}; mostrar(...telaInicio()); };
+
+const enviar = async (nome, args) => chamar(nome, { ...args, p_prova: await resolver(await chamar('pub_desafio')) });
 
 let n = 0;
 function campo(rotulo, nome, { ajuda, linhas, ...attrs } = {}) {
@@ -151,7 +154,7 @@ const temContato = () => exigir((r.contato ?? '').trim().length >= 5, 'Informe u
 async function enviarAjuda() {
   temContato();
   exigir(r.autoriza, 'Para guardar seu contato e falar com você, precisamos que marque a autorização.');
-  const codigo = await chamar('pub_pedir_ajuda', { p_perigo: r.perigo ?? 'nao', p_menor: r.menor, p_ajuda: r.ajuda ?? 'nao_sei', p_apelido: r.apelido ?? '',
+  const codigo = await enviar('pub_pedir_ajuda', { p_perigo: r.perigo ?? 'nao', p_menor: r.menor, p_ajuda: r.ajuda ?? 'nao_sei', p_apelido: r.apelido ?? '',
     p_contato: r.contato, p_forma: r.forma ?? '', p_horario: r.horario ?? '', p_autoriza: true });
   recebido(codigo);
 }
@@ -307,7 +310,7 @@ function revisar() {
     for (const k of textos) if (r[k]) env[k] = r[k];
     // Se escolheu anônimo depois de preencher o contato, ele nem sai do aparelho.
     if (r.anonimo) for (const k of ['apelido', 'contato', 'forma', 'horario']) delete env[k];
-    enviado(await chamar('pub_enviar_relato', { p: env }));
+    enviado(await enviar('pub_enviar_relato', { p: env }));
   });
   const voltar = () => passo(PASSOS.length - 1);
   mostrar('Revisar e enviar', [p('Confira o que escreveu. Depois de enviado, o texto original não muda, mas você pode acrescentar ou corrigir com seu código.'),
@@ -393,7 +396,9 @@ function privacidade() {
   travarHistorico();
   mostrar('Privacidade', [h('ul', {}, ['Pedimos o mínimo, e quase tudo é opcional.', 'Seu nome fica separado do seu caso. Quem consulta seu contato fica registrado.',
     'Não vendemos dados, não usamos anúncios e não colocamos relatos em ferramentas de inteligência artificial.', 'Os dados ficam em um serviço contratado nos Estados Unidos.',
-    `Guardamos por ${config.prazoGuarda}. Você pode pedir cópia, correção ou exclusão com seu código.`, `Responsável pelos dados: ${config.responsavel}. Contato: ${config.email}.`,
+    'Você pode pedir cópia, correção ou exclusão com seu código.',
+    config.prazoGuarda ? `Guardamos os dados por ${config.prazoGuarda}.` : 'O prazo de guarda dos dados será informado aqui antes de começarmos a receber pedidos.',
+    config.responsavel && config.email ? `Responsável pelos dados: ${config.responsavel}. Contato: ${config.email}.` : 'O responsável pelos dados e o contato dele serão informados aqui antes de começarmos a receber pedidos.',
     'Se houver um vazamento que possa prejudicar você, avisaremos pelo contato que deixou ou, se for anônimo, por mensagem aqui no portal.'].map((t) => h('li', {}, t))), fechar()], { voltar: inicio });
 }
 function guardar() { travarHistorico(); mostrar('Como guardar provas', [provas(), fechar()], { voltar: inicio }); }
