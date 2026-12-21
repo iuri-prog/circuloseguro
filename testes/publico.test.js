@@ -168,3 +168,12 @@ test('a triagem sabe que há pessoa apontada, mas não vê os dados', async () =
   assert.match(s, /"tem_apontado":true/);
   assert.doesNotMatch(s, /Muito Específico/);
 });
+
+test('cada pedido e relato que chega fica no registro de acessos, sem dado da pessoa', async () => {
+  await ajuda();
+  const a = await ultimo();
+  await relato();
+  const r = await ultimo();
+  const { rows } = await db.query("select acao, caso_id, perfil_id, detalhe from privado.acessos where caso_id = any($1) and acao like '%_recebido' order by id", [[a.id, r.id]]);
+  assert.deepEqual(rows.map((x) => [x.acao, x.caso_id, x.perfil_id, x.detalhe]), [['pedido_recebido', a.id, null, ''], ['relato_recebido', r.id, null, '']]);
+});

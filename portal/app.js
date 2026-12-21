@@ -400,7 +400,7 @@ async function telaEquipe() {
   }).filter(Boolean)].flat();
 }
 
-const ACAO = { conexoes_abertas: 'Abriu pessoas apontadas ou mapa', dado_relatado: 'Marcou dado como relatado', dado_documentado: 'Marcou dado como documentado', dado_encaminhado: 'Marcou dado como encaminhado', dado_descartado: 'Marcou dado como descartado',
+const ACAO = { pedido_recebido: 'Chegou um pedido de ajuda', relato_recebido: 'Chegou um relato', conexoes_abertas: 'Abriu pessoas apontadas ou mapa', dado_relatado: 'Marcou dado como relatado', dado_documentado: 'Marcou dado como documentado', dado_encaminhado: 'Marcou dado como encaminhado', dado_descartado: 'Marcou dado como descartado',
   pessoas_juntadas: 'Juntou relatos na mesma pessoa apontada', pessoas_diferentes: 'Anotou que são pessoas diferentes', pessoa_separada: 'Separou relato de pessoa apontada', dossie_criado: 'Preparou dossiê', dossie_revisado: 'Abriu dossiê para revisão',
   dossie_aprovado: 'Aprovou dossiê', dossie_exportado: 'Abriu dossiê aprovado', juridico_autorizado: 'Autorizou dossiês', juridico_desautorizado: 'Retirou autorização de dossiês', dados_excluidos: 'Excluiu os dados do caso',
   revisao_registrada: 'Registrou uma revisão', revisao_desfeita: 'Desfez uma revisão', telegram_ligado: 'Ligou o Telegram', alerta_teste: 'Enviou alerta de teste', alerta_confirmado: 'Confirmou que o alerta chega',
