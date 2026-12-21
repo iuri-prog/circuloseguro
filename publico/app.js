@@ -128,7 +128,7 @@ function perigoAgora() {
   mostrar('Ligue 190 agora', [
     h('div', { classe: 'alerta' }, p('Se não puder falar, peça a alguém para ligar por você.'), p('Se der, vá para um lugar com outras pessoas.'), ligar('190')),
     p('Nossa equipe não consegue chegar até você. Se quiser, deixe um contato, e a coordenação recebe um alerta.'),
-    p(`Nosso horário é ${config.horario}. Fora dele, a resposta pode demorar.`),
+    p('O atendimento depende da disponibilidade da equipe, e a resposta pode demorar. Não espere por nós para ligar 190.'),
     h('div', { classe: 'acoes' }, bt('Deixar meu contato', ajuda2, 'claro'), bt('Voltar', ajuda1, 'link'))], { voltar: ajuda1 });
 }
 function ajuda2() {
@@ -168,8 +168,8 @@ function recebido(codigo) {
   r = {};
   mostrar('Recebemos seu pedido', [
     perigo && h('div', { classe: 'alerta' }, p('Se ainda houver perigo, não espere nosso contato.'), ligar('190')),
-    p(`${nome ? nome + ', uma' : 'Uma'} pessoa da nossa equipe vai ler e falar com você pelo contato que deixou, no nosso horário: ${config.horario}.`),
-    p('Depende de haver voluntários disponíveis, então não podemos prometer um prazo. Se piorar ou houver perigo, ligue 190.'),
+    p(`${nome ? nome + ', uma' : 'Uma'} pessoa da nossa equipe vai ler e falar com você pelo contato que deixou.`),
+    p('O atendimento depende da disponibilidade da equipe, e a resposta pode demorar. Se piorar ou houver perigo, ligue 190.'),
     h('h2', {}, 'Seu código'), mostrarCodigo(codigo), p('Com ele, você lê mensagens nossas ou cancela o pedido.'),
     bt('Voltar ao início', inicio, 'claro')], { voltar: inicio });
 }
@@ -322,7 +322,7 @@ function enviado(codigo) {
     p('O que aconteceu não foi culpa sua.'),
     urgente && h('div', { classe: 'alerta' }, p('Se houver perigo agora, não espere nosso contato.'), ligar('190'), vida && [ligar('188', 'Ligar 188 (CVV)'), ligar('192', 'Ligar 192 (SAMU)')]),
     h('h2', {}, 'Seu código'), mostrarCodigo(codigo), p('Com ele, você lê nossas mensagens, acrescenta informações e muda suas autorizações.'),
-    h('h2', {}, 'E agora'), p(`A equipe lê no horário ${config.horario}. ${anonimo ? 'Como você ficou anônimo, a resposta aparece aqui no portal, com o código.' : 'Falamos com você pelo contato que deixou.'}`),
+    h('h2', {}, 'E agora'), p(`A equipe lê conforme a disponibilidade, e a resposta pode demorar. ${anonimo ? 'Como você ficou anônimo, a resposta aparece aqui no portal, com o código.' : 'Falamos com você pelo contato que deixou.'}`),
     h('h2', {}, 'Se quiser denunciar'), p('Procure uma delegacia, a delegacia online do seu estado ou o Ministério Público.'),
     bt('Voltar ao início', inicio, 'claro')], { voltar: inicio });
 }
@@ -402,7 +402,7 @@ function rodape() {
   // Sai de um relato em andamento só depois de confirmar.
   const ir = (f) => () => { if (Object.values(r).some((v) => (Array.isArray(v) ? v.length : v)) && r.quem) desistir(); else { r = {}; f(); } };
   document.getElementById('rodape').replaceChildren(h('ul', {}, [['Já tenho um código', pedirCodigo], ['Como guardar provas', guardar], ['Privacidade', privacidade]]
-    .map(([t, f]) => h('li', {}, bt(t, ir(f), 'link')))), h('p', { classe: 'suave' }, `Não somos serviço de emergência, polícia nem órgão do governo. Atendemos em ${config.horario}.`));
+    .map(([t, f]) => h('li', {}, bt(t, ir(f), 'link')))), h('p', { classe: 'suave' }, 'Não somos serviço de emergência, polícia nem órgão do governo. O atendimento depende da disponibilidade da equipe.'));
 }
 
 try {

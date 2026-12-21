@@ -32,7 +32,7 @@ Troca a página na hora por um site comum e limpa o que foi digitado. A tecla Es
 > "Sair rápido" fecha esta página, mas não apaga o histórico do navegador. Se alguém mexe no seu celular, use uma janela anônima ou o aparelho de alguém de confiança.
 
 **Rodapé**
-> Não somos serviço de emergência, polícia nem órgão do governo. Atendemos em [DIAS E HORÁRIOS].
+> Não somos serviço de emergência, polícia nem órgão do governo. O atendimento depende da disponibilidade da equipe.
 
 ## 3. Início
 
@@ -73,16 +73,18 @@ Risco e idade vêm primeiro, para orientar antes de pedir qualquer dado.
 >
 > Se der, vá para um lugar com outras pessoas.
 >
-> Nossa equipe não consegue chegar até você. Se quiser, deixe um contato, e a coordenação recebe um alerta. Fora do horário [HORÁRIO], a resposta pode demorar.
+> Nossa equipe não consegue chegar até você. Se quiser, deixe um contato, e a coordenação recebe um alerta.
+>
+> O atendimento depende da disponibilidade da equipe, e a resposta pode demorar. Não espere por nós para ligar 190.
 
 **Botões:** Ligar 190 · Deixar meu contato
 
 "Não sei" mostra a mesma tela e segue como alerta P0 até alguém da equipe conferir.
 
 ### Recebemos seu pedido
-> Recebemos seu pedido, [nome]. Uma pessoa da nossa equipe vai ler e falar com você pelo contato que deixou, no nosso horário: [HORÁRIO].
+> Recebemos seu pedido, [nome]. Uma pessoa da nossa equipe vai ler e falar com você pelo contato que deixou.
 >
-> Depende de haver voluntários disponíveis, então não podemos prometer um prazo. Se piorar ou houver perigo, ligue 190.
+> O atendimento depende da disponibilidade da equipe, e a resposta pode demorar. Se piorar ou houver perigo, ligue 190.
 >
 > Seu código: **[CÓDIGO]**. Ele aparece só uma vez. Com ele, você pode ler mensagens nossas ou cancelar o pedido.
 
@@ -220,7 +222,7 @@ Todos opcionais: nome ou apelido · @ ou link de rede social · grupo ou ordem �
 >
 > Anote em um lugar seguro. Ele aparece só agora, e não conseguimos recuperá-lo. Com ele, você lê nossas mensagens, acrescenta informações e muda suas autorizações.
 >
-> **Agora:** a equipe lê no horário [HORÁRIO]. Se deixou contato, falamos com você por ele. Se ficou anônimo, a resposta aparece aqui, com o código.
+> **Agora:** a equipe lê conforme a disponibilidade, e a resposta pode demorar. Se deixou contato, falamos com você por ele. Se ficou anônimo, a resposta aparece aqui, com o código.
 >
 > **Se quiser denunciar:** procure uma delegacia, a delegacia online do seu estado ou o Ministério Público.
 
@@ -286,7 +288,7 @@ O texto completo fica para a etapa 7.
 
 ## 13. O que falta de vocês
 
-- Dias e horário de atendimento, e quem recebe o alerta P0
+- Quem recebe o alerta P0
 - Responsável pelos dados e e-mail de contato
 - Prazo de guarda
 - Conferir por teste o WhatsApp do 180: a [página oficial](https://www.gov.br/mulheres/pt-br/ligue180) traz (61) 9610-0180, e um [guia do próprio ministério](https://www.gov.br/mulheres/pt-br/central-de-conteudos/publicacoes/guia-pratico-ligue-180_digital_ministeriodasmulheres.pdf/@@display-file/file) traz +55 (61) 99610-0180

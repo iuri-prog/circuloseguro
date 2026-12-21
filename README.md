@@ -19,7 +19,7 @@ Portal público: rode `npm run publico` e abra http://localhost:4174. As duas de
 
 | Pasta | O que é |
 |---|---|
-| `publico/` | O portal público. Preencha horário, responsável e contato em `config.js` |
+| `publico/` | O portal público. Preencha responsável, contato e prazo de guarda em `config.js` |
 | `portal/` | A área da equipe. Hospede em outro endereço, separado do portal público |
 | `supabase/` | Banco, permissões e configuração de acesso |
 | `demo/` | Demonstração com dados fictícios. Nunca rode estes SQL no Supabase |
