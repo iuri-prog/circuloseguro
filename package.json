@@ -1,0 +1,19 @@
+{
+  "name": "circuloseguro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node demo/servidor.js",
+    "real": "node demo/servidor.js --real",
+    "test": "node --test testes/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@fontsource/atkinson-hyperlegible": "5.3.1",
+    "axe-core": "4.14.1",
+    "supabase": "3.7.0"
+  }
+}
